@@ -465,8 +465,10 @@ export function AppExplorer() {
   const [seconds, setSeconds] = useState(300);
   const [end, run] = useState(0);
   const [hidden, hide] = useState(false);
-  const cycling = auto ?? !reduced;
+  const [ready, setReady] = useState(false);
+  const cycling = auto ?? (ready && !reduced);
   useEffect(() => {
+    setReady(true);
     const sync = () => hide(document.hidden);
     sync();
     document.addEventListener("visibilitychange", sync);
