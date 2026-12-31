@@ -11,12 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      SITE_URL: https://orb-olive-five.vercel.app/
+      SITE_URL: https://orb-zf9t.vercel.app/
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Report release routing for both Vercel projects
         run: |
-          for site in "$SITE_URL" https://orb-zf9t.vercel.app/; do
+          for site in "$SITE_URL" https://orb-olive-five.vercel.app/; do
             status=$(curl --max-time 12 -sS -D /tmp/headers -o /tmp/page -w '%{http_code}' "$site") || continue
             error=$(grep -i '^x-vercel-error:' /tmp/headers | tr -cd 'A-Z_' || true)
             chunk=$(grep -oE 'page-[a-f0-9]+.js' /tmp/page | head -1 || true)
@@ -30,6 +30,7 @@ jobs:
             if curl --max-time 10 -fsS "$SITE_URL" -o /tmp/live.html && grep -Fq "$bundle" /tmp/live.html; then
               curl -fsS "$SITE_URL" -D /tmp/site-headers -o /dev/null
               grep -qi '^content-security-policy:' /tmp/site-headers
+              grep -Fq "https://orb-zf9t.vercel.app/preview.jpg" /tmp/live.html
               exit 0
             fi
             sleep 6
@@ -38,5 +39,5 @@ jobs:
       - name: Test the live desktop and mobile demo
         run: |
           python -m pip install playwright
-          python -m playwright install chromium
+          python -m playwright install --only-shell chromium
           python tests/website.py

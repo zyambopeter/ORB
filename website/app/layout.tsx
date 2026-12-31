@@ -6,7 +6,7 @@ const inter = localFont({
 import "./style.css";
 import type { Metadata } from "next";
 export const metadata: Metadata = {
-  metadataBase: new URL("https://orb-olive-five.vercel.app"),
+  metadataBase: new URL("https://orb-zf9t.vercel.app"),
   alternates: { canonical: "/" },
   title: "ORB — Everything. One Island.",
   description:

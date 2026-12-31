@@ -54,6 +54,8 @@ makensis src-tauri/windows.nsi
 
 ## Website
 
+Production: https://orb-zf9t.vercel.app/
+
 The independent Next.js site in `website/` uses TypeScript, Tailwind CSS, Framer Motion, a locally served Inter font and static export. Its island adapts the former browser timer and checklist. The browser demo plays three original audio samples and keeps notes and tasks in memory. Simulated dashboards and proposed pricing are for design review. Confirm plan entitlements, commercial terms and privacy copy before launch.
 
 From `website/` with Node 24, run `npm ci` and `npm run dev`. For a production export run `npm run build`, then `python -m http.server 3199 --bind 127.0.0.1 --directory out`. From the project root run `python tests/website.py` with Python Playwright and Chromium installed. Set SITE_URL to the served URL with trailing slash for a different host or path.
