@@ -1,0 +1,437 @@
+.app-explorer {
+  text-align: center;
+  padding-block: 88px;
+  width: min(1140px, 94%);
+}
+.app-explorer h2 {
+  margin: 0 0 40px;
+}
+.app-desktop {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: column;
+  gap: 54px;
+  border-radius: 32px;
+  padding: clamp(36px, 5vw, 72px) 16px 22px;
+}
+.app-desktop .wall {
+  filter: blur(5px) saturate(0.65);
+  inset: -12px;
+}
+.app-desktop .wall1 {
+  filter: blur(5px) grayscale(1);
+}
+.app-desktop .wall2 {
+  filter: blur(5px) hue-rotate(45deg) brightness(0.55);
+}
+.app-desktop:before {
+  content: "";
+  inset: 0;
+  position: absolute;
+  background: linear-gradient(#e1ecff50, transparent 80%);
+  z-index: -1;
+}
+.app-dashboard {
+  background: #050506;
+  color: white;
+  color-scheme: dark;
+  border-radius: 40px;
+  padding: 24px 30px;
+  width: min(510px, 100%);
+  height: 348px;
+  box-shadow:
+    0 24px 54px -12px #0007,
+    inset 0 1px 1px #fff4;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.app-top,
+.track-title,
+.app-actions,
+.app-options,
+.app-seek,
+.app-tools,
+.app-explorer button,
+.app-dock,
+.app-dock span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.app-top {
+  font-weight: 550;
+  font-size: 16px;
+  justify-content: start;
+}
+.app-dashboard small {
+  color: #b5b5bf;
+  font-size: 13px;
+}
+.app-top small {
+  margin-left: auto;
+  font-size: 12px;
+}
+.app-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+.app-body strong,
+.app-caption h3 {
+  display: block;
+  font-size: 30px;
+  letter-spacing: -0.045em;
+  font-weight: 540;
+  line-height: 1.2;
+}
+.app-body .app-time {
+  font-size: 62px;
+  font-variant-numeric: tabular-nums;
+}
+.app-body textarea {
+  width: 100%;
+  height: 166px;
+  resize: none;
+  font-size: 16px;
+  padding: 16px;
+}
+.app-body progress {
+  width: 80%;
+  margin: 0 auto;
+  accent-color: #7fe2bb;
+}
+.app-body .stats {
+  align-items: center;
+  text-align: left;
+}
+.app-answer {
+  background: #19191c;
+  border-radius: 16px;
+  padding: 16px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.track-title {
+  gap: 18px;
+  justify-content: start;
+  text-align: left;
+}
+.track-title .art {
+  height: 82px;
+  width: 82px;
+  border-radius: 17px;
+}
+.track-title small {
+  font-size: 15px;
+  margin-top: 5px;
+}
+.track-title .wave {
+  margin-left: auto;
+  scale: 1.35;
+  transform-origin: right;
+}
+.app-seek {
+  font-size: 12px;
+  color: #ccc;
+  font-variant-numeric: tabular-nums;
+}
+.app-seek input {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+}
+.app-explorer button {
+  min-height: 42px;
+  border-radius: 24px;
+  font-size: 14px;
+  letter-spacing: -0.015em;
+}
+.app-dashboard button {
+  color: white;
+  background: #222225;
+  padding: 0 16px;
+  gap: 5px;
+}
+.app-dashboard button:hover {
+  background: #36363a;
+}
+.app-options {
+  gap: 5px;
+}
+.app-options button {
+  padding: 0 6px;
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+}
+.app-dashboard button:is([aria-pressed="true"], .app-primary) {
+  background: #fff;
+  color: black;
+}
+.app-actions button {
+  min-width: 46px;
+  height: 46px;
+}
+.app-actions .app-primary {
+  border-radius: 50%;
+  height: 58px;
+  width: 58px;
+}
+.app-actions:has(.app-primary) button:not(.app-primary) {
+  background: transparent;
+}
+.app-actions:has(.app-primary) {
+  gap: 26px;
+}
+.app-pad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.app-pad output {
+  grid-column: 1/-1;
+  text-align: right;
+  font-size: 28px;
+  overflow-wrap: anywhere;
+}
+.app-pad button {
+  padding: 0;
+  min-height: 39px;
+}
+.app-pad button:nth-of-type(4n) {
+  color: #ffbd6b;
+}
+.app-pad button:last-child {
+  grid-area: 2/5/6/6;
+  background: #ffac3f;
+  color: #161616;
+}
+.app-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  height: 100%;
+  gap: 6px;
+}
+.app-grid button {
+  flex-direction: column;
+  line-height: 1.1;
+  font-size: 12px;
+  padding: 4px;
+  background: transparent;
+  border-radius: 13px;
+}
+.app-dock {
+  position: relative;
+  background: #ffffff80;
+  backdrop-filter: blur(18px);
+  border: 1px solid #fffc;
+  box-shadow:
+    0 8px 28px #0002,
+    inset 0 1px 2px white;
+  padding: 8px 10px 12px;
+  border-radius: 24px;
+  gap: 4px;
+  max-width: 100%;
+}
+.app-dock button {
+  width: 46px;
+  position: relative;
+  border-radius: 12px;
+}
+.app-dock span {
+  width: 39px;
+  height: 39px;
+  color: white;
+  background-image: linear-gradient(#ffffff35, #0001);
+  border-radius: 11px;
+  box-shadow:
+    0 2px 5px #0002,
+    inset 0 1px 1px #fff7;
+  transition: transform 0.2s;
+}
+.app-dock [aria-pressed="true"]:after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  position: absolute;
+  bottom: -7px;
+  background: #101116;
+}
+.app-dock em {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  font-style: normal;
+  font-size: 12px;
+  padding: 5px 10px;
+  background: #101116;
+  color: white;
+  border-radius: 10px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s;
+  white-space: nowrap;
+}
+.app-dock button:is(:focus-visible, :hover) em {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .app-dock button:hover span {
+    transform: translateY(-4px) scale(1.1);
+  }
+}
+.app-tools {
+  margin: 24px auto 28px;
+  gap: 8px;
+}
+.app-tools button {
+  border: 1px solid var(--line);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 16px;
+  gap: 7px;
+}
+.app-tools button[aria-label] {
+  padding: 0;
+}
+.app-tools button:nth-child(3) {
+  min-width: 160px;
+}
+.app-tools button:hover {
+  background: #80848c20;
+  color: inherit;
+}
+.app-tools svg {
+  width: 17px;
+  height: 17px;
+}
+.app-caption > div {
+  animation: rise 0.36s var(--settle);
+}
+.app-caption p {
+  margin: 10px auto 0;
+  min-height: 3.2em;
+  text-wrap: balance;
+}
+@media (max-width: 730px) {
+  .app-desktop {
+    padding: 28px 10px 16px;
+    gap: 36px;
+    border-radius: 24px;
+  }
+  .app-dock {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    width: min(360px, 100%);
+    gap: 10px 0;
+    padding: 6px 5px 11px;
+  }
+  .app-dock button {
+    width: 100%;
+  }
+  .app-dock span {
+    width: 35px;
+    height: 35px;
+  }
+  .app-dock em {
+    display: none;
+  }
+  .app-dashboard {
+    padding: 20px 16px;
+    border-radius: 28px;
+    height: 330px;
+  }
+  .app-explorer {
+    padding-block: 64px;
+  }
+  .app-explorer h2 {
+    font-size: clamp(32px, 8vw, 48px);
+    margin-bottom: 26px;
+  }
+  .app-tools {
+    gap: 4px;
+  }
+  .app-tools button {
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 4px;
+    min-width: 38px;
+  }
+  .app-tools button:nth-child(3) {
+    min-width: 122px;
+  }
+  .app-caption p {
+    font-size: 16px;
+    padding-inline: 8px;
+    min-height: 4.8em;
+  }
+}
+@media (max-width: 480px) {
+  .app-top {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .app-top small {
+    font-size: 10px;
+  }
+  .track-title {
+    gap: 10px;
+  }
+  .track-title .art {
+    height: 56px;
+    width: 56px;
+  }
+  .track-title strong {
+    font-size: 22px;
+  }
+  .track-title .wave {
+    scale: 0.88;
+  }
+  .app-actions:has(.app-primary) {
+    gap: 8px;
+  }
+  .app-options {
+    gap: 3px;
+  }
+  .app-options button {
+    font-size: 11px;
+    padding: 0 2px;
+  }
+  .app-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .app-grid button {
+    font-size: 11px;
+  }
+  .app-grid svg {
+    width: 20px;
+  }
+  .app-answer {
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .app-tools button {
+    padding: 0 5px;
+  }
+  .app-top small {
+    max-width: 60px;
+  }
+  .app-dock span {
+    width: 32px;
+    height: 32px;
+  }
+}

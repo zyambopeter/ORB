@@ -36,7 +36,7 @@ export function useEffects() {
     });
     document
       .querySelectorAll(
-        ".hero,.screen,.feature-scene,.frame,.stickyScene,#download",
+        ".hero,.screen,.app-desktop,.feature-scene,.frame,.stickyScene,#download",
       )
       .forEach((el) => visibility.observe(el));
     const lite =

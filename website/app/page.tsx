@@ -2,6 +2,7 @@
 import { Notch } from "./notch";
 import { Showcase } from "./cinema";
 import { Features } from "./features";
+import { AppExplorer } from "./apps";
 import { useEffects } from "./effects";
 import { useRef, useState, useEffect } from "react";
 import {
@@ -511,6 +512,7 @@ export default function Page() {
         </section>
         <div id="features">
           <Features />
+          <AppExplorer />
           <Tour />
         </div>
         <Modes />
