@@ -1,0 +1,445 @@
+:root {
+  --settle: cubic-bezier(0.2, 0.72, 0.24, 1);
+
+  transition:
+    background-color 0.38s,
+    color 0.32s;
+}
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.24s;
+}
+.hero:before,
+.floating,
+.brand img,
+.market img {
+  transition:
+    opacity 0.45s,
+    filter 0.35s;
+}
+#download {
+  transition: background-color 0.45s;
+}
+.failure {
+  animation: rise 0.55s var(--settle) backwards;
+}
+.headline h1,
+.headline .actions {
+  animation: none;
+}
+.headline h1 span,
+.headline .actions > * {
+  animation: rise 0.68s var(--settle) backwards;
+}
+.headline h1 span {
+  display: inline-block;
+}
+.headline h1 .first-line {
+  background: none;
+  color: inherit;
+}
+.headline h1 span + span {
+  animation-delay: 80ms;
+}
+@media (max-width: 600px) {
+  .headline h1 span {
+    display: block;
+  }
+}
+.headline p {
+  animation-delay: 160ms;
+}
+.headline .actions > * {
+  animation-delay: 240ms;
+}
+.headline .actions > * + * {
+  animation-delay: 310ms;
+}
+.headline small {
+  animation-delay: 380ms;
+}
+.monitor {
+  animation: lift 0.78s var(--settle) 0.44s backwards;
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    scale: 0.97;
+  }
+}
+.stickyScene > p {
+  animation: rise 0.52s var(--settle) backwards;
+}
+.stickyScene h2 {
+  animation-duration: 0.5s;
+}
+@media (min-width: 801px) and (min-height: 711px) {
+  .stickyScene h2 {
+    font-size: min(4.45vw, 64px);
+  }
+  .stickyScene > p {
+    min-height: 82px;
+  }
+}
+@media (min-height: 711px) and (prefers-reduced-motion: no-preference) {
+  .tour {
+    height: 400svh;
+  }
+}
+.read-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.48;
+  transform-origin: left;
+  z-index: 9;
+  pointer-events: none;
+}
+.return-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 8;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #141519;
+  background: #ffffffe0;
+  backdrop-filter: blur(12px);
+  box-shadow: var(--glass);
+  transition:
+    opacity 0.2s,
+    translate 0.22s,
+    visibility 0.22s;
+}
+.return-top[data-show="false"] {
+  visibility: hidden;
+  opacity: 0;
+  translate: 0 10px;
+}
+.return-top svg,
+.outbound {
+  display: inline-block;
+  transition: translate 0.2s;
+}
+.return-top:hover svg {
+  translate: 0 -2px;
+}
+a:hover .outbound {
+  translate: 2px -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  header.notch[data-compact="true"]:not(:hover, :focus-within) {
+    scale: 0.94;
+  }
+}
+.notch-theme {
+  position: relative;
+}
+.notch .notch-theme svg {
+  position: absolute;
+  transition:
+    rotate 0.32s var(--settle),
+    scale 0.28s,
+    opacity 0.2s;
+}
+:root:not(.orb-dark) .notch-theme svg:first-child,
+.orb-dark .notch-theme svg:last-child {
+  rotate: -85deg;
+  scale: 0.45;
+  opacity: 0;
+}
+.notch nav[data-open="true"] {
+  background: #000e;
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 1px #fff2,
+    0 10px 28px #0002;
+}
+@media (min-width: 420px) {
+  .notch nav[data-open="true"] {
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+button:active,
+.cta:active,
+.notch .notch-get:active,
+.cta.white:active {
+  transform: scale(0.97);
+}
+.cta {
+  transition-duration: 0.21s;
+}
+.taskbar > :not(aside) {
+  transition:
+    translate 0.2s var(--settle),
+    scale 0.18s;
+}
+.taskbar > :not(aside):is(:hover, :active) {
+  scale: 1.18;
+}
+.tabs button {
+  position: relative;
+}
+.tabs button:after {
+  content: attr(data-tip);
+  background: #313135f5;
+  color: white;
+  position: absolute;
+  bottom: calc(100% + 5px);
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  white-space: nowrap;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 4px;
+  transition:
+    opacity 0.17s,
+    translate 0.17s;
+}
+.tabs button:first-child:after {
+  left: 0;
+}
+.tabs button:last-child:after {
+  right: 0;
+}
+.tabs button:is(:focus-visible, :active):after {
+  opacity: 1;
+  translate: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tabs button:not([aria-pressed="true"]):hover:after {
+    opacity: 1;
+    translate: 0;
+    transition-delay: 0.24s;
+  }
+  article[style*="--spot"] {
+    background-image: radial-gradient(
+      160px circle at var(--spot),
+      #92b0e621,
+      transparent
+    );
+  }
+}
+input[type="range"] {
+  transition:
+    filter 0.2s,
+    scale 0.2s;
+}
+input[type="range"]:active {
+  scale: 1.02;
+  filter: brightness(1.15);
+}
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.countdown svg {
+  transform: rotate(-90deg);
+  flex-shrink: 0;
+}
+.countdown circle + circle {
+  transition: stroke-dashoffset 0.92s linear;
+}
+.stats path {
+  stroke-dasharray: 1;
+  animation: draw 0.78s var(--settle) backwards;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.charging {
+  position: relative;
+  width: 42px;
+  height: 18px;
+  padding: 2px;
+  border: 1px solid #fff9;
+  border-radius: 5px;
+}
+.charging:before {
+  content: "";
+  display: block;
+  background: #90e6bc;
+  width: 75%;
+  height: 100%;
+  border-radius: 2px;
+  transform-origin: left;
+  animation: charge 2.6s ease-in-out infinite;
+}
+.charging:after {
+  content: "";
+  position: absolute;
+  background: #fff9;
+  right: -4px;
+  top: 5px;
+  width: 2px;
+  height: 6px;
+}
+@keyframes charge {
+  0% {
+    transform: scaleX(0.4);
+    opacity: 0.6;
+  }
+  65%,
+  100% {
+    transform: none;
+  }
+}
+.ticker {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+@supports (background-clip: text) {
+  .ticker {
+    background: radial-gradient(circle, #b4ffdd 0.78px, #82c8aa66 1px) 0 0/2px
+      2px;
+    background-clip: text;
+    color: transparent;
+    font-weight: 650;
+    animation: print-status 0.48s steps(16) backwards;
+  }
+}
+@keyframes print-status {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.stats strong {
+  display: block;
+  min-width: 6ch;
+}
+.stats svg {
+  flex-shrink: 1;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orb-dark .stickyScene[data-step="4"] {
+    background-color: #12231f;
+  }
+  .orb-dark .stickyScene[data-step="0"],
+  .orb-dark .stickyScene[data-step="5"] {
+    background-color: #241e1c;
+  }
+  .orb-dark .stickyScene[data-step="2"] {
+    background-color: #1b1d2d;
+  }
+}
+@media (pointer: coarse) {
+  .return-top {
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    right: 10px;
+  }
+}
+.ticker:before {
+  content: "";
+  display: block;
+  position: absolute;
+  bottom: -10px;
+  width: 100%;
+  height: 6px;
+  background: radial-gradient(circle, #90e6bc 1px, transparent 1.4px) 0 0/4px
+    3px;
+  mask-image: linear-gradient(90deg, #0004, #000 40%, #0004 75%);
+  mask-size: 180% 100%;
+  animation: ticker 2.6s linear infinite alternate;
+}
+@keyframes ticker {
+  to {
+    mask-position: 100% 0;
+  }
+}
+.alert-row,
+.success,
+.pane label:has(:checked) {
+  animation: arrive 0.21s var(--settle);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 4px;
+  }
+}
+.toast[data-error="true"] {
+  color: #ffb6ac;
+}
+.toast[data-error="false"] svg {
+  color: #90e6bc;
+}
+@media (max-width: 370px) {
+  .controls:has(.countdown) {
+    gap: 12px;
+  }
+  .pane .countdown,
+  .sample .countdown {
+    font-size: 21px;
+    gap: 4px;
+  }
+  .countdown svg {
+    width: 20px;
+  }
+}
+dialog {
+  opacity: 0;
+  translate: 0 12px;
+  scale: 0.98;
+  transition:
+    opacity 0.2s,
+    translate 0.22s,
+    scale 0.22s,
+    display 0.22s allow-discrete,
+    overlay 0.22s allow-discrete;
+}
+dialog[open] {
+  opacity: 1;
+  translate: 0;
+  scale: 1;
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.98;
+  }
+}
+.offstage,
+.offstage:before,
+.offstage *,
+.offstage *:before {
+  animation-play-state: paused !important;
+}
+.lightweight .hero:before {
+  animation: none;
+}
+.lightweight :is(.cta, .taskbar, dialog, .return-top) {
+  backdrop-filter: blur(5px);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+  .read-progress {
+    display: none;
+  }
+  .taskbar > :not(aside):hover {
+    scale: 1;
+  }
+}

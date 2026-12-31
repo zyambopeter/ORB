@@ -16,12 +16,12 @@ export function useEffects() {
     );
     document
       .querySelectorAll<HTMLElement>(
-        ".section > *, #download > *, .plans article, footer > *",
+        ".section > *, #download > *, .plans article, .market article, footer > *",
       )
       .forEach((el) => {
         el.style.setProperty(
           "--delay",
-          55 * (Array.from(el.parentElement!.children).indexOf(el) % 5) + "ms",
+          75 * (Array.from(el.parentElement!.children).indexOf(el) % 5) + "ms",
         );
         if (el.getBoundingClientRect().top > innerHeight) {
           el.classList.add("waiting");
@@ -30,27 +30,58 @@ export function useEffects() {
       });
     const controller = new AbortController();
     const { signal } = controller;
-    document.querySelectorAll<HTMLElement>(".cta.white").forEach((el) => {
-      el.addEventListener(
-        "pointermove",
-        (e) => {
-          if (reduced.matches || !mouse.matches || e.pointerType !== "mouse")
-            return;
-          const r = el.getBoundingClientRect();
-          el.style.translate =
-            (e.clientX - r.left - r.width / 2) * 0.055 +
-            "px " +
-            (e.clientY - r.top - r.height / 2) * 0.14 +
-            "px";
-        },
-        { signal },
-      );
-      el.addEventListener(
-        "pointerleave",
-        () => el.style.removeProperty("translate"),
-        { signal },
-      );
+    const visibility = new IntersectionObserver((entries) => {
+      for (const entry of entries)
+        entry.target.classList.toggle("offstage", !entry.isIntersecting);
     });
+    document
+      .querySelectorAll(".hero,.screen,.frame,.stickyScene,#download")
+      .forEach((el) => visibility.observe(el));
+    const lite =
+      ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ??
+        8) <= 4;
+    document.documentElement.classList.toggle("lightweight", lite);
+    document
+      .querySelectorAll<HTMLElement>(
+        ".cta.white,.taskbar > :not(aside),.plans article,.market article",
+      )
+      .forEach((el) => {
+        const card = el.matches("article");
+        const dock = el.matches(".taskbar > *");
+        el.addEventListener(
+          "pointermove",
+          (e) => {
+            if (
+              reduced.matches ||
+              !mouse.matches ||
+              e.pointerType !== "mouse" ||
+              (card && lite)
+            )
+              return;
+            const r = el.getBoundingClientRect();
+            const x = e.clientX - r.left,
+              y = e.clientY - r.top;
+            if (card) {
+              el.style.setProperty("--spot", x + "px " + y + "px");
+            } else {
+              el.style.translate =
+                (x - r.width / 2) * (dock ? 0.32 : 0.055) +
+                "px " +
+                ((y - r.height / 2) * (dock ? 0.26 : 0.14) - (dock ? 5 : 0)) +
+                "px";
+            }
+          },
+          { signal },
+        );
+        el.addEventListener(
+          "pointerleave",
+          () => {
+            el.style.removeProperty("translate");
+            el.style.removeProperty("--spot");
+          },
+          { signal },
+        );
+      });
     const links = Array.from(
       document.querySelectorAll<HTMLAnchorElement>(".notch nav a"),
     );
@@ -72,6 +103,7 @@ export function useEffects() {
     return () => {
       controller.abort();
       reveal.disconnect();
+      visibility.disconnect();
       spy.disconnect();
     };
   }, []);

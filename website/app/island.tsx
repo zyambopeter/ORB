@@ -1,9 +1,11 @@
 "use client";
+import { Countdown, Revenue } from "./instruments";
 import { useState, useEffect, useRef } from "react";
 import {
   motion,
   AnimatePresence,
   useScroll,
+  useInView,
   useTransform,
   useReducedMotion,
 } from "framer-motion";
@@ -130,10 +132,12 @@ export function Stats({ week = false }: { week?: boolean }) {
     <div className="stats">
       <div>
         <small>Simulated revenue · {week ? "7 days" : "30 days"}</small>
-        <strong>{week ? "$1,830" : "$8,420"}</strong>
+        <Revenue amount={week ? 1830 : 8420} />
       </div>
       <svg viewBox="0 0 150 60" width="130" aria-label="Sample revenue trend">
         <path
+          key={String(week)}
+          pathLength="1"
           stroke="#90e6bc"
           strokeWidth="2.5"
           fill="none"
@@ -149,6 +153,7 @@ export function Stats({ week = false }: { week?: boolean }) {
 }
 export function Demo({ launch }: { launch: number }) {
   const monitor = useRef<HTMLDivElement>(null);
+  const visible = useInView(monitor);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: monitor,
@@ -179,14 +184,20 @@ export function Demo({ launch }: { launch: number }) {
     if (!node || !open) return;
     let last = -Infinity;
     function switchTool(event: WheelEvent) {
-      if (event.ctrlKey || !event.deltaY ||
-          (event.target as Element).closest("textarea,select,input")) return;
-      event.preventDefault();
+      if (
+        event.ctrlKey ||
+        !event.deltaY ||
+        (event.target as Element).closest("textarea,select,input")
+      )
+        return;
+      const pane = (event.target as Element).closest(".pane");
+      if (pane && pane.scrollHeight > pane.clientHeight) return;
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       if (performance.now() - last < 450) return;
       last = performance.now();
-      pick(i => (i + Math.sign(event.deltaY) + tabs.length) % tabs.length);
+      pick((i) => (i + Math.sign(event.deltaY) + tabs.length) % tabs.length);
     }
-    node.addEventListener("wheel", switchTool, { passive: false });
+    node.addEventListener("wheel", switchTool, { passive: true });
     return () => node.removeEventListener("wheel", switchTool);
   }, [open]);
   const seconds = end ? Math.max(0, Math.ceil((end - now) / 1000)) : left;
@@ -197,8 +208,12 @@ export function Demo({ launch }: { launch: number }) {
     }
   }, [launch]);
   useEffect(() => {
+    if (!visible && !end) return;
     tick(Date.now());
     const i = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(i);
+  }, [visible, end]);
+  useEffect(() => {
     const close = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         if (toggle.current?.parentElement?.contains(document.activeElement))
@@ -208,7 +223,6 @@ export function Demo({ launch }: { launch: number }) {
     };
     window.addEventListener("keydown", close);
     return () => {
-      clearInterval(i);
       clearTimeout(hover.current);
       window.removeEventListener("keydown", close);
     };
@@ -319,7 +333,7 @@ export function Demo({ launch }: { launch: number }) {
                     <button
                       key={n}
                       aria-label={n}
-                      title={n}
+                      data-tip={n}
                       aria-pressed={tab === i}
                       onClick={() => pick(i)}
                     >
@@ -332,6 +346,7 @@ export function Demo({ launch }: { launch: number }) {
                 key={tab}
                 initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduced ? 0 : 0.19 }}
                 className="pane"
               >
                 {tab === 0 && (
@@ -378,7 +393,9 @@ export function Demo({ launch }: { launch: number }) {
                 {tab === 1 && (
                   <>
                     <div className="controls">
-                      <strong>{duration(seconds)}</strong>
+                      <Countdown seconds={seconds}>
+                        {duration(seconds)}
+                      </Countdown>
                       <button
                         className="round"
                         aria-label={end ? "Pause timer" : "Start timer"}
@@ -502,10 +519,12 @@ export function Demo({ launch }: { launch: number }) {
                 {tab === 7 && (
                   <div className="grid gap-3">
                     <b>AI usage · Sample day</b>
-                    <label>Claude Code · 42k tokens
+                    <label>
+                      Claude Code · 42k tokens
                       <progress className="w-full" max={100} value={42} />
                     </label>
-                    <label>Codex · 28k tokens
+                    <label>
+                      Codex · 28k tokens
                       <progress className="w-full" max={100} value={28} />
                     </label>
                     <small>70% of a 100k daily budget</small>
@@ -533,10 +552,12 @@ export function Demo({ launch }: { launch: number }) {
           {alert && (
             <motion.div
               className="toast"
+              data-error={alert.startsWith("Playback")}
               role="status"
-              initial={{ opacity: 0, y: -15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
+              initial={{ opacity: 0, y: 8, scale: 0.86 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: "spring", stiffness: 380, damping: 30 }}
+              exit={{ opacity: 0, y: 6, scale: 0.9 }}
             >
               <Bell size={17} />
               {alert}
@@ -665,7 +686,9 @@ export function Sample({
         </div>
       ) : index === 1 ? (
         <div className="between">
-          <strong>{alternate ? "5:00" : "24:16"}</strong>
+          <Countdown seconds={alternate ? 300 : 1456}>
+            {alternate ? "5:00" : "24:16"}
+          </Countdown>
           {alternate
             ? "Break"
             : mode === "Student"
@@ -686,7 +709,9 @@ export function Sample({
         <div className="between">
           <CodeXml />
           {alternate ? "pull/42 · Preview" : "main · Production"}{" "}
-          <span className="success">{alternate ? "Building" : "Deployed"}</span>
+          <span key={String(alternate)} className="success ticker">
+            {alternate ? "Building" : "Deployed"}
+          </span>
         </div>
       ) : index === 4 ? (
         <Stats week={alternate} />
@@ -699,7 +724,7 @@ export function Sample({
         <div className="between">
           {alternate ? (
             <>
-              Battery 75% <progress value={75} max={100} />
+              Battery 75% <span className="charging" aria-hidden />
               On AC
             </>
           ) : (
@@ -710,7 +735,7 @@ export function Sample({
           )}
         </div>
       ) : index === 7 ? (
-        <div className="between">
+        <div key={String(alternate)} className="between alert-row">
           <Bell />
           {alternate ? "Focus complete" : "Stand-up in 5 minutes"}{" "}
           <small>Now</small>

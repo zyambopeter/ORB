@@ -190,7 +190,7 @@ function Example({ index }: { index: number }) {
       >
         <motion.div
           key={index}
-          initial={{ opacity: 0, y: 6 }}
+          initial={reduced ? false : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{
             duration: reduced ? 0 : 0.24,
@@ -227,7 +227,7 @@ function Tour() {
     offset: ["start start", "end end"],
   });
   const chapter = useTransform(scrollYProgress, (v) =>
-    Math.min(6, Math.floor(v * 7)),
+    Math.max(0, Math.min(6, Math.floor(v * 7))),
   );
   useMotionValueEvent(chapter, "change", (v) => {
     if (!reduced && window.innerHeight > 710) set(chapters[v]);
@@ -242,7 +242,7 @@ function Tour() {
       <div className="stickyScene" data-step={index}>
         <span className="eyebrow">The island in motion</span>
         <h2 key={index}>{scene[1]}</h2>
-        <p>{scene[2]}</p>
+        <p key={scene[0]}>{scene[2]}</p>
         <div className="showcase">
           <Example index={index} />
         </div>
@@ -469,9 +469,7 @@ export default function Page() {
   const [launch, start] = useState(0),
     [info, read] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (info) dialog.current?.showModal();
-  }, [info]);
+
   return (
     <MotionConfig reducedMotion="user">
       <Notch />
@@ -479,7 +477,8 @@ export default function Page() {
         <section className="hero">
           <div className="headline">
             <h1>
-              Everything. <span>One Island.</span>
+              <span className="first-line">Everything.</span>{" "}
+              <span>One Island.</span>
             </h1>
             <p>
               Your music, AI, productivity and business. Always one hover away.
@@ -505,7 +504,8 @@ export default function Page() {
           </div>
           <Demo launch={launch} />
           <p className="caption">
-            Interactive preview · Hover to open · Scroll over the island to switch tools
+            Interactive preview · Hover to open · Scroll over the island to
+            switch tools
           </p>
         </section>
         <Tour />
@@ -584,7 +584,13 @@ export default function Page() {
         <Brand />
         <div>
           {Object.keys(terms).map((n) => (
-            <button key={n} onClick={() => read(n)}>
+            <button
+              key={n}
+              onClick={() => {
+                read(n);
+                dialog.current?.showModal();
+              }}
+            >
               {n}
             </button>
           ))}
@@ -595,11 +601,13 @@ export default function Page() {
           <a href={repo + "/commits/main"}>Changelog</a>
         </div>
         <div>
-          <a href={repo}>GitHub ↗</a>
+          <a href={repo}>
+            GitHub <span className="outbound">↗</span>
+          </a>
           <a href="https://github.com/zyambopeter">Creator ↗</a>
         </div>
       </footer>
-      <dialog aria-label={info} ref={dialog} onClose={() => read("")}>
+      <dialog aria-label={info} ref={dialog}>
         <button aria-label="Close" onClick={() => dialog.current?.close()}>
           <X />
         </button>

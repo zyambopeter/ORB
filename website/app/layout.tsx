@@ -5,6 +5,7 @@ const geist = localFont({
 });
 import "./style.css";
 import "./notch.css";
+import "./motion.css";
 import type { Metadata } from "next";
 export const metadata: Metadata = {
   metadataBase: new URL("https://orb-zf9t.vercel.app"),
