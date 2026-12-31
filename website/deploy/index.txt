@@ -4,9 +4,9 @@
 4:I[7460,["39","$3"],"default"]
 5:I[4581,[],""]
 7:I[1304,[],"ClientPageRoot"]
-8:"static/chunks/768-ad3fbe2187a821d1.js"
-9:"static/chunks/app/page-a08b234d9469a3be.js"
-a:I[8408,["768","$8","974","$9"],"default"]
+8:"static/chunks/531-6ace8c6fff58442e.js"
+9:"static/chunks/app/page-4e607dcae403e032.js"
+a:I[4412,["531","$8","974","$9"],"default"]
 d:I[484,[],"OutletBoundary"]
 e:"$Sreact.suspense"
 10:"ViewportBoundary"
@@ -15,10 +15,10 @@ e:"$Sreact.suspense"
 14:I[484,[],"$13"]
 16:I[7123,[],"default",1]
 :HL["/_next/static/media/abf514ec0c2510f8-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
-:HL["/_next/static/css/4ca3f5aa53c340ce.css","style"]
+:HL["/_next/static/css/0baaf601cd23dd9c.css","style"]
 :HL["/alpine.webp","image"]
 6:[["children",{"s":"__PAGE__","h":512,"d":{"r":["$","$1","c",{"children":[["$","$L7",null,{"Component":"$a","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@b","$@c"]}}],null,["$","$Ld",null,{"children":["$","$e",null,{"name":"Next.MetadataOutlet","children":"$@f"}]}]]}],"p":false,"v":null}}]]
-0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/4ca3f5aa53c340ce.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":[["$","head",null,{"children":["$","link",null,{"rel":"preload","href":"/alpine.webp","as":"image"}]}],["$","body",null,{"className":"__className_abea87","children":["$","$L2",null,{"parallelRouterKey":"children","error":"$4","errorStyles":[],"errorScripts":null,"template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"failure","children":[["$","p",null,{"children":"ORB / 404"}],["$","h2",null,{"children":"Page not found"}],["$","p",null,{"children":"This link may have changed. Explore the island from the homepage."}],["$","a",null,{"className":"cta white","href":"/","children":"Back to ORB"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]]}],"p":false,"v":null},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"2cYixSj_eGv9tLBDHmJKM"}
+0:{"P":null,"c":["",""],"q":"","i":false,"t":{"t":{"s":"","h":528,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/css/0baaf601cd23dd9c.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]],["$","html",null,{"lang":"en","children":[["$","head",null,{"children":["$","link",null,{"rel":"preload","href":"/alpine.webp","as":"image"}]}],["$","body",null,{"className":"__className_abea87","children":["$","$L2",null,{"parallelRouterKey":"children","error":"$4","errorStyles":[],"errorScripts":null,"template":["$","$L5",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[["$","main",null,{"className":"failure","children":[["$","p",null,{"children":"ORB / 404"}],["$","h2",null,{"children":"Page not found"}],["$","p",null,{"children":"This link may have changed. Explore the island from the homepage."}],["$","a",null,{"className":"cta white","href":"/","children":"Back to ORB"}]]}],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]]}]]}],"p":false,"v":null},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L11",null,{"children":"$L12"}],["$","$L14",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$e",null,{"name":"Next.Metadata","children":"$L15"}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":false,"v":null}},"m":"$undefined","G":["$16",[]],"S":true,"r":"$undefined","s":"$undefined","a":"$undefined","p":"$undefined","d":"$undefined","b":"nGU08klUp3UNJAXTaOlFk"}
 b:{}
 c:"$6:0:1:d:r:props:children:0:props:serverProvidedParams:params"
 12:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
