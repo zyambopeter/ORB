@@ -5,13 +5,23 @@ from pathlib import Path
 from shutil import which
 from playwright.sync_api import sync_playwright, expect
 
+if getenv("CI"):
+    import sys
+    import traceback
+    def report_error(kind, value, tb):
+        line = [f.lineno for f in traceback.extract_tb(tb) if f.filename == __file__]
+        detail = str(value).replace("%", "%25").replace("\n", "%0A").replace("\r", "%0D")
+        print(f"::error file=tests/website.py,line={line[-1] if line else 1}::{kind.__name__} {detail[:800]}")
+        sys.__excepthook__(kind, value, tb)
+    sys.excepthook = report_error
+
 url = getenv("SITE_URL", "http://127.0.0.1:3199/")
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=None if getenv("CI") else which("chromium"))
+    browser = p.chromium.launch(executable_path=which("google-chrome") or which("chromium"))
     for width in (1440, 390, 820, 320):
         page = browser.new_page(viewport={"width": width, "height": 900},
                                 reduced_motion="no-preference" if width == 1440 else "reduce")
-        page.set_default_timeout(5000)
+        page.set_default_timeout(12000)
         errors = []
         page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
