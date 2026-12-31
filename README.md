@@ -51,3 +51,9 @@ npm run build
 cargo build --manifest-path src-tauri/Cargo.toml --locked --release --target x86_64-pc-windows-gnu --features tauri/custom-protocol
 makensis src-tauri/windows.nsi
 ```
+
+## Website
+
+The landing page and interactive browser demo are in `website/`. For local testing, copy the original unsigned ORB-0.1.0-x64-Setup.exe into that folder and check the supplied digest. Run `python -m http.server 3199 --bind 127.0.0.1 --directory website` from the project root. In another terminal run `python tests/website.py` with Playwright and Chromium installed. Screenshots are written to the parent of the project directory.
+
+For publication, select GitHub Actions as the Pages source and run **Publish ORB website** on main. It builds a fresh Windows installer and calculates its own checksum before uploading the static site. The executable is excluded from Git.
