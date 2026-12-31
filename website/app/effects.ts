@@ -51,9 +51,11 @@ export function useEffects() {
         { signal },
       );
     });
-    const links = Array.from(document.querySelectorAll("nav a"));
+    const links = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".notch nav a"),
+    );
     const sections = links.map((a) =>
-      document.querySelector(a.getAttribute("href")!)!,
+      document.querySelector(a.hash === "#top" ? ".hero" : a.hash)!,
     );
     const spy = new IntersectionObserver(
       () => {

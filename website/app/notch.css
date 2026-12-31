@@ -1,0 +1,251 @@
+/* Preserve the original header's place in the page flow. */
+.notch-space {
+  height: 64px;
+}
+@media (max-width: 800px) {
+  .notch-space {
+    height: 56px;
+  }
+}
+header.notch {
+  position: fixed;
+  inset: 0 0 auto;
+  margin: 0 auto;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 12px;
+  height: 48px;
+  background: #000;
+  color: #fff;
+  border-radius: 0 0 17px 17px;
+  backdrop-filter: none;
+  box-shadow: 0 4px 10px #0002;
+  transform-origin: top center;
+  transition: scale 0.32s cubic-bezier(0.2, 0.8, 0.25, 1);
+  animation: attach 0.65s both;
+}
+.notch:before,
+.notch:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at bottom left,
+    transparent 9.4px,
+    #000 10px
+  );
+}
+.notch:before {
+  right: 100%;
+}
+.notch:after {
+  left: 100%;
+  transform: scaleX(-1);
+}
+@keyframes attach {
+  0% {
+    transform: translateY(-100%);
+  }
+  62% {
+    transform: scaleY(1.055);
+  }
+  82% {
+    transform: scaleY(0.985);
+  }
+  100% {
+    transform: none;
+  }
+}
+.notch :is(button, a) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  color: white;
+}
+.notch .notch-menu {
+  display: none;
+}
+.notch nav {
+  display: flex;
+  gap: 0;
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+}
+.notch nav a {
+  padding: 0 12px;
+  color: #ededed;
+}
+.notch nav a:after {
+  inset: auto 12px 4px;
+  height: 2px;
+  background: white;
+}
+.notch :is(.notch-logo, .notch-theme, .notch-menu) {
+  width: 36px;
+}
+.notch .notch-theme svg {
+  transition: transform 0.35s;
+}
+.notch .notch-get {
+  min-height: 32px;
+  padding: 0 14px;
+  gap: 7px;
+  background: #fff;
+  color: #000;
+  font-size: 13px;
+  font-weight: 570;
+  box-shadow: none;
+}
+.notch-get svg {
+  width: 13px;
+  height: 13px;
+}
+.notch :focus-visible {
+  outline-offset: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .notch:hover {
+    scale: 1.025;
+  }
+  .notch .notch-theme:hover svg {
+    transform: rotate(24deg);
+  }
+  .notch .notch-get:hover {
+    background: #eee;
+    transform: scale(1.035);
+  }
+}
+.notch .notch-get:active {
+  transform: scale(0.94);
+}
+@media (max-width: 560px) {
+  header.notch {
+    height: 44px;
+    padding: 0 6px 0 8px;
+    gap: 2px;
+    border-radius: 0 0 15px 15px;
+  }
+  .notch nav a {
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  .notch nav a:after {
+    left: 8px;
+    right: 8px;
+  }
+  .notch .notch-get {
+    font-size: 12px;
+    padding: 0 11px;
+    gap: 6px;
+  }
+  .notch .notch-logo img {
+    width: 20px;
+  }
+}
+@media (max-width: 419px) {
+  .notch .notch-menu {
+    display: flex;
+  }
+  .notch nav {
+    display: none;
+  }
+  .notch nav[data-open="true"] {
+    display: flex;
+    position: absolute;
+    inset: calc(100% + 4px) 0 auto;
+    background: black;
+    border-radius: 16px;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 6px;
+    box-shadow: 0 5px 18px #0002;
+    animation: rise 0.22s ease-out;
+  }
+  .notch nav a {
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .notch nav a:after {
+    left: 40%;
+    right: 40%;
+  }
+  .notch :is(.notch-logo, .notch-theme, .notch-menu) {
+    width: 40px;
+  }
+}
+
+/* Only change page colours when the visitor explicitly chooses dark mode. */
+:root.orb-dark {
+  background: #101114;
+  color: #fafafa;
+  --line: #ffffff21;
+  color-scheme: dark;
+}
+.orb-dark .hero:before {
+  opacity: 0.09;
+}
+.orb-dark h1,
+.orb-dark footer .brand,
+.orb-dark footer :is(a, button):hover,
+.orb-dark .link:hover {
+  color: white;
+}
+.orb-dark h1 span {
+  background-image: linear-gradient(160deg, #fff, #adb7ca);
+}
+.orb-dark
+  :is(
+    .headline p,
+    .headline small,
+    .caption,
+    .eyebrow,
+    .section p,
+    .stickyScene > p,
+    .market small,
+    .plans article div,
+    .plans small,
+    .settings output,
+    #download p,
+    .checksum,
+    footer,
+    dialog p
+  ) {
+  color: #c1c7d2;
+}
+.orb-dark
+  :is(
+    .section article,
+    .settings select,
+    .previewAction,
+    .choices button:not([aria-pressed="true"]),
+    dialog,
+    .actions button.cta
+  ) {
+  background: #22242b;
+  color: #f6f7fa;
+}
+.orb-dark :is(.choices button[aria-pressed="true"], .cta.white) {
+  background: #fafafa;
+  color: black;
+}
+.orb-dark :is(.market img, footer .brand img, .floating) {
+  filter: none;
+}
+.orb-dark .stickyScene[data-step],
+.orb-dark #download {
+  background: #191b21;
+}
+.orb-dark .settings input {
+  accent-color: white;
+}
+.orb-dark .settings [role="switch"]:checked {
+  background: #476cb5;
+}

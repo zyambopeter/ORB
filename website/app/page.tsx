@@ -1,4 +1,5 @@
 "use client";
+import { Notch } from "./notch";
 import { useEffects } from "./effects";
 import { useRef, useState, useEffect } from "react";
 import {
@@ -10,7 +11,6 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import {
-  Menu,
   X,
   CirclePlay,
   Check,
@@ -466,50 +466,15 @@ function Marketplace() {
 }
 export default function Page() {
   useEffects();
-  const [menu, show] = useState(false),
-    [launch, start] = useState(0),
+  const [launch, start] = useState(0),
     [info, read] = useState("");
-  useEffect(() => {
-    if (menu) document.querySelector<HTMLElement>("nav a")?.focus();
-  }, [menu]);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (info) dialog.current?.showModal();
   }, [info]);
   return (
     <MotionConfig reducedMotion="user">
-      <header
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            show(false);
-            e.currentTarget.querySelector("button")?.focus();
-          }
-        }}
-        onBlur={(e) => {
-          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
-            show(false);
-        }}
-      >
-        <div className="bar">
-          <Brand />
-          <nav className={menu ? "visibleNav" : ""} onClick={() => show(false)}>
-            {["Features", "Integrations", "Pricing", "FAQ"].map((n) => (
-              <a href={"#" + n.toLowerCase()} key={n}>
-                {n}
-              </a>
-            ))}
-          </nav>
-          <Download />
-          <button
-            className="menu"
-            aria-expanded={menu}
-            aria-label="Menu"
-            onClick={() => show(!menu)}
-          >
-            {menu ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
+      <Notch />
       <main id="top">
         <section className="hero">
           <div className="headline">
