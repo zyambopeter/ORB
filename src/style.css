@@ -1,0 +1,376 @@
+@import "tailwindcss";
+:root {
+  font:
+    14px "Segoe UI Variable",
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #fafafa;
+  color-scheme: dark;
+  letter-spacing: -0.01em;
+}
+body {
+  background: transparent;
+}
+.stage {
+  display: flex;
+  padding: 6px;
+  align-items: start;
+}
+.preview {
+  min-height: 100vh;
+  background: radial-gradient(
+    ellipse at 65% 120%,
+    #fefefe 0,
+    #acb0b5 45%,
+    #696d75 45.2%,
+    #c8cbce 61%,
+    #f4f4f4 61.1%,
+    #afb4ba 80%
+  );
+  padding-top: 22px;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-width: 100%;
+  max-height: calc(100dvh - 14px);
+  box-shadow:
+    0 6px 18px #0003,
+    0 1px 2px #0006,
+    inset 0 1px 1px #ffffff35;
+  backdrop-filter: blur(32px);
+  background-image: linear-gradient(155deg, #ffffff0c, transparent 60%);
+}
+.preview main {
+  box-shadow:
+    0 35px 70px #14141a44,
+    0 3px 10px #0003;
+}
+button,
+.mini {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #ffffff0d;
+  color: #dfdfe2;
+  font-size: 13px;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+button:hover {
+  background: #ffffff1f;
+  color: white;
+}
+button:active {
+  scale: 0.97;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: wait;
+}
+button svg,
+.drop svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.7;
+  flex-shrink: 0;
+}
+header {
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  height: 54px;
+  flex-shrink: 0;
+  gap: 3px;
+}
+main:has(> header:last-child) header {
+  height: 46px;
+  padding: 0 9px;
+}
+button.plain,
+button.icon,
+nav button {
+  background: transparent;
+  padding: 6px;
+}
+.icon {
+  width: 34px;
+  height: 34px;
+  position: relative;
+  flex-shrink: 0;
+}
+.icon:hover,
+nav button:hover {
+  background: #ffffff12;
+}
+.icon i {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  background: white;
+  border-radius: 100%;
+  width: 5px;
+  height: 5px;
+}
+.brand,
+.mini {
+  font-weight: 600;
+  letter-spacing: 0.19em;
+  color: white;
+}
+svg.mark {
+  width: 32px;
+  height: 30px;
+  overflow: visible;
+}
+section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 8px 21px 20px;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #49494c transparent;
+  overflow-wrap: anywhere;
+}
+section > * {
+  flex-shrink: 0;
+}
+.welcome {
+  text-align: center;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 0 14px;
+}
+.orbit {
+  width: 232px;
+  height: 155px;
+  overflow: visible;
+  filter: drop-shadow(0 0 16px #fff5);
+  margin: 5px auto 13px;
+}
+.mini {
+  width: 212px;
+  border-radius: 50px;
+  background: black;
+  box-shadow:
+    0 0 0 1px #ffffff1a,
+    0 16px 50px #ffffff1a;
+  margin: 16px auto 30px;
+}
+.mini span {
+  margin-left: auto;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.welcome h1 {
+  font-size: 36px;
+  line-height: 1;
+}
+.welcome p {
+  max-width: 290px;
+  font-size: 15px;
+}
+.dots {
+  display: flex;
+  gap: 5px;
+  margin: 7px;
+}
+.dots i {
+  width: 6px;
+  height: 6px;
+  background: #48484b;
+  border-radius: 10px;
+}
+.dots .on {
+  width: 16px;
+  background: #fff;
+}
+.primary,
+.focus .icon {
+  background: #f4f4f5;
+  color: black;
+  font-weight: 600;
+  border-radius: 32px;
+}
+.primary {
+  width: 100%;
+  height: 47px;
+  font-size: 15px;
+}
+.primary:hover,
+.focus .icon:hover {
+  background: #ddd;
+  color: black;
+}
+h1 {
+  font-weight: 550;
+  font-size: 22px;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+h1 span,
+small,
+p {
+  color: #adadb4;
+}
+small {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+p {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.row,
+form,
+.focus {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  justify-content: space-between;
+}
+.row {
+  min-height: 30px;
+}
+.row span {
+  min-width: 0;
+}
+form input {
+  min-width: 0;
+  flex: 1;
+}
+input:not([type="checkbox"], [type="range"]),
+textarea,
+select,
+.card,
+.drop {
+  background: #ffffff0a;
+  border: 1px solid #ffffff12;
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+option {
+  background: #171719;
+}
+input[type="checkbox"],
+input[type="range"],
+progress {
+  accent-color: white;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+input[type="range"] {
+  max-width: 48%;
+}
+progress {
+  width: 100%;
+  height: 6px;
+}
+textarea {
+  resize: none;
+}
+.focus {
+  background: linear-gradient(120deg, #ffffff12, #ffffff06);
+  border-radius: 24px;
+  padding: 16px;
+  gap: 14px;
+}
+.focus .plain {
+  display: block;
+}
+.focus .icon {
+  width: 44px;
+  height: 44px;
+}
+.dial {
+  width: 76px;
+  position: relative;
+}
+.dial svg + svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.digits {
+  font-size: 36px;
+  letter-spacing: -0.06em;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.tile,
+nav button,
+.drop {
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+.tile {
+  height: 74px;
+  padding: 3px;
+}
+.tile svg {
+  width: 21px;
+  height: 21px;
+}
+nav {
+  display: flex;
+  margin: 0 12px 12px;
+  background: #ffffff08;
+  padding: 4px;
+  border-radius: 22px;
+}
+nav button {
+  flex: 1;
+  font-size: 11px;
+  gap: 4px;
+  color: #aaaab1;
+}
+nav button[aria-current="true"] {
+  color: white;
+  background: #ffffff14;
+}
+.drop {
+  display: flex;
+  align-items: center;
+  border-style: dashed;
+  color: #bbb;
+  padding: 42px 12px;
+}
+.error {
+  color: #ffc6c6;
+}
+@media (max-width: 420px) {
+  section {
+    padding-inline: 14px;
+  }
+  .focus {
+    gap: 4px;
+  }
+  .digits {
+    font-size: 30px;
+  }
+  .dial {
+    width: 60px;
+  }
+  .row h1 {
+    font-size: 19px;
+  }
+}
