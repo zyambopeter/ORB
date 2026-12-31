@@ -1,0 +1,275 @@
+.monitor {
+  background: #090a0c;
+  padding: 8px;
+  border-radius: 29px;
+  box-shadow:
+    inset 0 1px 2px #ffffff80,
+    0 0 0 1px #141518,
+    0 4px 6px #0b17201a,
+    0 28px 64px -22px #11233966;
+}
+.monitor .screen {
+  aspect-ratio: 16/9;
+  border-radius: 21px;
+}
+.wall4 img {
+  object-position: 40% center;
+}
+.watch-demo {
+  position: absolute;
+  bottom: 18%;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  white-space: nowrap;
+  padding: 9px 23px 9px 10px;
+  border-radius: 999px;
+  background: white;
+  color: #101114;
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+  box-shadow:
+    0 10px 28px #10152038,
+    0 2px 6px #10152018;
+  transition:
+    transform 0.22s,
+    box-shadow 0.22s;
+}
+.watch-demo span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: #050505;
+  color: white;
+  border-radius: 50%;
+  padding-left: 2px;
+  transition: scale 0.2s;
+}
+.screen .watch-demo:hover {
+  color: black;
+}
+@media (hover: hover) {
+  .watch-demo:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px #1015204a;
+  }
+  .watch-demo:hover span {
+    scale: 1.08;
+  }
+}
+.watch-demo:active {
+  transform: scale(0.97);
+}
+.screen:has(.expanded) .watch-demo {
+  bottom: 56px;
+}
+.screen:has(.toast) .watch-demo {
+  visibility: hidden;
+}
+body:has(.cinema[open]) {
+  overflow: hidden;
+}
+dialog.cinema {
+  width: min(1240px, 95vw, 145dvh);
+  max-width: 100%;
+  max-height: 96dvh;
+  margin: auto;
+  border: 0;
+  padding: 0;
+  background: #08090a;
+  color: white;
+  border-radius: 24px;
+  box-shadow: 0 36px 100px #0008;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+}
+.cinema::backdrop {
+  background: #04060ce6;
+  backdrop-filter: blur(10px);
+}
+.cinema button {
+  float: none;
+  color: white;
+}
+.cinema .round {
+  color: black;
+}
+.cinema video {
+  width: 100%;
+  max-height: 90dvh;
+  display: block;
+}
+.close-cinema {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  background: #08090aab;
+  border: 1px solid #ffffff40;
+}
+.tour-player {
+  background: #070809;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.tour-stage {
+  flex: 1;
+  display: flex;
+}
+.tour-stage .monitor {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+  animation: none;
+}
+.tour-stage .screen {
+  height: 100%;
+  min-height: 410px;
+  border-radius: 0;
+  max-height: calc(90dvh - 76px);
+  padding-top: 32px;
+}
+.tour-player[data-wide="true"],
+.tour-player:fullscreen {
+  width: 100%;
+  height: 100dvh;
+}
+.tour-player[data-wide="true"] .screen {
+  aspect-ratio: auto;
+  max-height: none;
+}
+.tour-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 20px;
+  text-align: left;
+}
+.tour-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.tour-controls button:hover,
+.close-cinema:hover {
+  background: #323539;
+}
+.tour-controls svg {
+  width: 19px;
+  height: 19px;
+}
+.tour-timeline {
+  flex: 1;
+  min-width: 0;
+}
+.tour-timeline div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.tour-timeline input {
+  display: block;
+  width: 100%;
+  height: 24px;
+  cursor: pointer;
+  accent-color: white;
+}
+.tour-timeline input:active {
+  scale: 1;
+}
+@media (max-width: 800px) {
+  .monitor {
+    padding: 6px;
+    border-radius: 24px;
+  }
+  .monitor .screen {
+    border-radius: 18px;
+  }
+  .tour-stage .screen {
+    border-radius: 0;
+    padding-top: 60px;
+    min-height: 458px;
+  }
+  .watch-demo {
+    padding: 7px 18px 7px 8px;
+    gap: 9px;
+    font-size: 14px;
+    bottom: 22%;
+  }
+  .watch-demo span {
+    width: 30px;
+    height: 30px;
+  }
+  .screen:has(.expanded) .watch-demo {
+    bottom: 48px;
+  }
+  .close-cinema {
+    top: 8px;
+    right: 8px;
+  }
+  .tour-controls {
+    gap: 4px;
+    padding: 10px 4px;
+  }
+  .tour-timeline div {
+    font-size: 11px;
+  }
+}
+@media (max-width: 560px) {
+  .monitor .screen {
+    min-height: 450px;
+  }
+  .tour-stage .screen {
+    min-height: 490px;
+  }
+  .tour-timeline div span:first-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tour-timeline div span:last-child {
+    white-space: nowrap;
+    margin-left: 4px;
+  }
+}
+@media (max-height: 540px) {
+  dialog.cinema {
+    width: 95vw;
+  }
+  .tour-stage .screen {
+    min-height: 275px;
+    max-height: none;
+    aspect-ratio: auto;
+    padding: 8px 6px;
+  }
+  .tour-stage .taskbar {
+    display: none;
+  }
+  .tour-stage .pane {
+    max-height: 130px;
+  }
+  .tour-controls {
+    padding-block: 4px;
+  }
+}
+/* Fill the viewport on browsers without element fullscreen. */
+dialog.cinema:has(.tour-player[data-wide="true"]:not(:fullscreen)) {
+  width: 100vw;
+  max-height: 100dvh;
+  border-radius: 0;
+}

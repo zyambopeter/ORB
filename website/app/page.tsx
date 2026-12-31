@@ -1,5 +1,6 @@
 "use client";
 import { Notch } from "./notch";
+import { Showcase } from "./cinema";
 import { useEffects } from "./effects";
 import { useRef, useState, useEffect } from "react";
 import {
@@ -22,7 +23,6 @@ import {
 } from "lucide-react";
 import {
   base,
-  Demo,
   Sample,
   Wallpaper,
   Artwork,
@@ -502,7 +502,7 @@ export default function Page() {
               Targeting Windows 10 &amp; 11 · Compatibility testing pending
             </small>
           </div>
-          <Demo launch={launch} />
+          <Showcase launch={launch} />
           <p className="caption">
             Interactive preview · Hover to open · Scroll over the island to
             switch tools

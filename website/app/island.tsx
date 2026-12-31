@@ -104,7 +104,7 @@ export function Wallpaper({
           alt=""
           loading={eager ? "eager" : "lazy"}
           decoding="async"
-          src={base + "/alpine.webp"}
+          src={base + (wall === 4 ? "/launch.webp" : "/alpine.webp")}
           ref={(image) => {
             if (image?.complete && image.naturalWidth) setLoaded(true);
           }}
@@ -151,7 +151,17 @@ export function Stats({ week = false }: { week?: boolean }) {
     </div>
   );
 }
-export function Demo({ launch }: { launch: number }) {
+export function Demo({
+  launch,
+  watch,
+  step,
+  guided = false,
+}: {
+  launch: number;
+  watch?: () => void;
+  step?: number;
+  guided?: boolean;
+}) {
   const monitor = useRef<HTMLDivElement>(null);
   const visible = useInView(monitor);
   const reduced = useReducedMotion();
@@ -172,12 +182,17 @@ export function Demo({ launch }: { launch: number }) {
     [tasks, setTasks] = useState<{ name: string; done: boolean }[]>([]);
   const [note, write] = useState(""),
     [week, setWeek] = useState(false),
-    [theme, change] = useState(0),
+    [theme, change] = useState(4),
     [alert, notify] = useState(""),
     [zone, setZone] = useState("Asia/Tokyo");
   const audio = useRef<HTMLAudioElement>(null),
     hover = useRef(0),
     toggle = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (step === undefined) return;
+    setOpen(true);
+    pick(step);
+  }, [step]);
   const island = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = island.current;
@@ -215,7 +230,7 @@ export function Demo({ launch }: { launch: number }) {
   }, [visible, end]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]")) {
         if (toggle.current?.parentElement?.contains(document.activeElement))
           toggle.current.focus();
         setOpen(false);
@@ -265,12 +280,15 @@ export function Demo({ launch }: { launch: number }) {
   return (
     <motion.div
       ref={monitor}
-      id="demo"
+      id={guided ? undefined : "demo"}
       className="monitor"
-      style={{ scale: reduced ? 1 : scale }}
+      style={{ scale: reduced || guided ? 1 : scale }}
     >
       <div className="screen">
-        <motion.div className="scenery" style={{ y: reduced ? 0 : y }}>
+        <motion.div
+          className="scenery"
+          style={{ y: reduced || guided ? 0 : y }}
+        >
           <Wallpaper eager wall={theme} />
         </motion.div>
         <audio
@@ -504,7 +522,7 @@ export function Demo({ launch }: { launch: number }) {
                 )}
                 {tab === 5 && (
                   <div className="grid grid-cols-2 gap-2">
-                    {walls.map((w, i) => (
+                    {[...walls, "Rocket launch"].map((w, i) => (
                       <button
                         key={w}
                         className="minor"
@@ -564,6 +582,14 @@ export function Demo({ launch }: { launch: number }) {
             </motion.div>
           )}
         </AnimatePresence>
+        {watch && (
+          <button className="watch-demo" aria-haspopup="dialog" onClick={watch}>
+            <span>
+              <Play fill="currentColor" size={14} />
+            </span>
+            Watch Demo
+          </button>
+        )}
         <div aria-hidden className="taskbar">
           <Windows />
           <Search />
