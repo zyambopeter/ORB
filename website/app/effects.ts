@@ -16,7 +16,7 @@ export function useEffects() {
     );
     document
       .querySelectorAll<HTMLElement>(
-        ".section > *, #download > *, .plans article, .market article, footer > *",
+        ".feature-explorer > *, .section > *, #download > *, .plans article, .market article, footer > *",
       )
       .forEach((el) => {
         el.style.setProperty(
@@ -35,7 +35,9 @@ export function useEffects() {
         entry.target.classList.toggle("offstage", !entry.isIntersecting);
     });
     document
-      .querySelectorAll(".hero,.screen,.frame,.stickyScene,#download")
+      .querySelectorAll(
+        ".hero,.screen,.feature-scene,.frame,.stickyScene,#download",
+      )
       .forEach((el) => visibility.observe(el));
     const lite =
       ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ??

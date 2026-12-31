@@ -1,6 +1,7 @@
 "use client";
 import { Notch } from "./notch";
 import { Showcase } from "./cinema";
+import { Features } from "./features";
 import { useEffects } from "./effects";
 import { useRef, useState, useEffect } from "react";
 import {
@@ -238,7 +239,7 @@ function Tour() {
     "Your music, AI, productivity and business. Always one hover away.",
   ];
   return (
-    <section ref={ref} className="tour" id="features">
+    <section ref={ref} className="tour" id="tour">
       <div className="stickyScene" data-step={index}>
         <span className="eyebrow">The island in motion</span>
         <h2 key={index}>{scene[1]}</h2>
@@ -508,7 +509,10 @@ export default function Page() {
             switch tools
           </p>
         </section>
-        <Tour />
+        <div id="features">
+          <Features />
+          <Tour />
+        </div>
         <Modes />
         <Marketplace />
         <Playground />
