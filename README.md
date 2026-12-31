@@ -54,6 +54,12 @@ makensis src-tauri/windows.nsi
 
 ## Website
 
-The landing page and interactive browser demo are in `website/`. For local testing, copy the original unsigned ORB-0.1.0-x64-Setup.exe into that folder and check the supplied digest. Run `python -m http.server 3199 --bind 127.0.0.1 --directory website` from the project root. In another terminal run `python tests/website.py` with Playwright and Chromium installed. Screenshots are written to the parent of the project directory.
+The independent Next.js site in `website/` uses TypeScript, Tailwind CSS, Framer Motion, a locally served Inter font and static export. Its island adapts the former browser timer and checklist. The browser demo plays three original audio samples and keeps notes and tasks in memory. Simulated dashboards and proposed pricing are for design review. Confirm plan entitlements, commercial terms and privacy copy before launch.
 
-For publication, select GitHub Actions as the Pages source and run **Publish ORB website** on main. It builds a fresh Windows installer and calculates its own checksum before uploading the static site. The executable is excluded from Git.
+From `website/` with Node 24, run `npm ci` and `npm run dev`. For a production export run `npm run build`, then `python -m http.server 3199 --bind 127.0.0.1 --directory out`. From the project root run `python tests/website.py` with Python Playwright and Chromium installed. Set SITE_URL to the served URL with trailing slash for a different host or path.
+
+The installer is optional. Without both `website/public/ORB-0.1.0-x64-Setup.exe` and `website/public/ORB-0.1.0.sha256` at build time, the download area says Coming soon. For the original Linux cross-build, compare its SHA-256 to `website/ORB-0.1.0.sha256` before copying both into public. Recalculate the checksum for any new build. Neither the binary nor generated output belongs in Git.
+
+For GitHub Pages select GitHub Actions as the Pages source. The manual **Publish ORB website** workflow builds a fresh Windows installer, generates the digest, sets SITE_PATH to /ORB and uploads only the exported site. Adjust SITE_PATH for a custom domain. The GitHub links use this repository and the owner's public profile. Discord is marked coming soon pending an invite URL.
+
+Brand glyphs in `website/public/brands` come from Simple Icons. Trademarks belong to their respective owners. The mountain wallpaper was generated for the site.

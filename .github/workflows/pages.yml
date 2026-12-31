@@ -20,12 +20,19 @@ jobs:
           $files = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*setup.exe)
           if ($files.Count -ne 1) { throw "Expected one Windows installer" }
           $name = "ORB-0.1.0-x64-Setup.exe"
-          Copy-Item $files[0].FullName "website/$name"
-          $digest = (Get-FileHash "website/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$digest  $name" | Set-Content website/ORB-0.1.0.sha256 -Encoding ascii
+          Copy-Item $files[0].FullName "website/public/$name"
+          $digest = (Get-FileHash "website/public/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$digest  $name" | Set-Content website/public/ORB-0.1.0.sha256 -Encoding ascii
+      - run: npm ci
+        working-directory: website
+      - run: npm run build
+        working-directory: website
+        env:
+          SITE_PATH: /ORB
+          NEXT_TELEMETRY_DISABLED: '1'
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: website
+          path: website/out
   deploy:
     needs: package
     runs-on: ubuntu-latest

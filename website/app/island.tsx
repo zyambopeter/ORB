@@ -1,0 +1,660 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Music2,
+  Timer,
+  NotebookPen,
+  Globe2,
+  ChartNoAxesCombined,
+  Palette,
+  Bell,
+  ChevronUp,
+  RotateCcw,
+  Plus,
+  Wifi,
+  Volume2,
+  BatteryFull,
+  Folder,
+  Search,
+  Mail,
+  MessageCircle,
+  CodeXml,
+  Bot,
+  Activity,
+  Clipboard,
+  File,
+} from "lucide-react";
+
+export const base = process.env.NEXT_PUBLIC_BASE || "";
+export const defaults = {
+  size: 100,
+  shape: 30,
+  position: 50,
+  colour: "#060608",
+  opacity: 98,
+  speed: 100,
+  wall: 0,
+};
+export const walls = ["Alpine sunset", "Silver peaks", "Midnight", "Graphite"];
+const songs = ["Afterglow", "Still Water", "First Light"];
+const tabs = [
+  "Music",
+  "Focus",
+  "Notes",
+  "Clocks",
+  "Founder",
+  "Theme",
+  "Alerts",
+];
+const icons = [
+  Music2,
+  Timer,
+  NotebookPen,
+  Globe2,
+  ChartNoAxesCombined,
+  Palette,
+  Bell,
+];
+function padded(n: number) {
+  return String(n).padStart(2, "0");
+}
+function duration(n: number) {
+  return Math.floor(n / 60) + ":" + padded(n % 60);
+}
+export function Windows() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      aria-hidden
+    >
+      <path d="M0 0h7.5v7.5H0zM8.5 0H16v7.5H8.5zM0 8.5h7.5V16H0zM8.5 8.5H16V16H8.5z" />
+    </svg>
+  );
+}
+export function Wallpaper({ wall }: { wall: number }) {
+  return (
+    <div
+      className={"wall wall" + wall}
+      style={{
+        backgroundImage: wall === 3 ? "none" : "url(" + base + "/alpine.webp)",
+      }}
+    />
+  );
+}
+export function Wave({ active = true }) {
+  return (
+    <span aria-hidden className={"wave " + (active ? "active" : "")}>
+      {[9, 18, 12, 24, 16, 8, 14].map((n, i) => (
+        <i key={i} style={{ height: n, animationDelay: -i * 0.34 + "s" }} />
+      ))}
+    </span>
+  );
+}
+export function Artwork() {
+  return <span className="art" aria-hidden />;
+}
+export function Stats({ week = false }: { week?: boolean }) {
+  return (
+    <div className="stats">
+      <div>
+        <small>Simulated revenue · {week ? "7 days" : "30 days"}</small>
+        <strong>{week ? "$1,830" : "$8,420"}</strong>
+      </div>
+      <svg viewBox="0 0 150 60" width="130" aria-label="Sample revenue trend">
+        <path
+          stroke="#90e6bc"
+          strokeWidth="2.5"
+          fill="none"
+          d={
+            week
+              ? "M0 50 20 39 40 45 60 30 80 32 100 12 120 20 150 9"
+              : "M0 48 15 35 27 41 40 34 56 38 61 25 75 23 89 30 95 24 110 10 124 18 140 9 150 4"
+          }
+        />
+      </svg>
+    </div>
+  );
+}
+export function Demo({ launch }: { launch: number }) {
+  const [open, setOpen] = useState(false),
+    [tab, pick] = useState(0),
+    [song, select] = useState(0),
+    [playing, play] = useState(false),
+    [elapsed, seek] = useState(0);
+  const [now, tick] = useState(0),
+    [end, run] = useState(0),
+    [left, setLeft] = useState(1500),
+    [tasks, setTasks] = useState<{ name: string; done: boolean }[]>([]);
+  const [note, write] = useState(""),
+    [week, setWeek] = useState(false),
+    [theme, change] = useState(0),
+    [alert, notify] = useState(""),
+    [zone, setZone] = useState("Asia/Tokyo");
+  const audio = useRef<HTMLAudioElement>(null),
+    hover = useRef(0),
+    toggle = useRef<HTMLButtonElement>(null);
+  const seconds = end ? Math.max(0, Math.ceil((end - now) / 1000)) : left;
+  useEffect(() => {
+    if (launch) {
+      setOpen(true);
+      toggle.current?.focus({ preventScroll: true });
+    }
+  }, [launch]);
+  useEffect(() => {
+    tick(Date.now());
+    const i = setInterval(() => tick(Date.now()), 1000);
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => {
+      clearInterval(i);
+      clearTimeout(hover.current);
+      window.removeEventListener("keydown", close);
+    };
+  }, []);
+  useEffect(() => {
+    if (end && now >= end) {
+      run(0);
+      setLeft(0);
+      notify("Focus session complete");
+    }
+  }, [now, end]);
+  useEffect(() => {
+    if (!alert) return;
+    const id = setTimeout(() => notify(""), 3200);
+    return () => clearTimeout(id);
+  }, [alert]);
+  function listen() {
+    audio.current
+      ?.play()
+      .catch(() => notify("Playback unavailable in this browser"));
+  }
+  function next(n: number) {
+    const x = (song + n + 3) % 3;
+    select(x);
+    seek(0);
+    if (audio.current) {
+      audio.current.src = base + "/" + x + ".mp3";
+      listen();
+    }
+  }
+  function clock(timeZone?: string) {
+    return now
+      ? new Date(now).toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+          timeZone,
+        })
+      : "—";
+  }
+  return (
+    <div id="demo" className="monitor">
+      <div className="screen">
+        <Wallpaper wall={theme} />
+        <audio
+          ref={audio}
+          preload="none"
+          src={base + "/" + song + ".mp3"}
+          onPlay={() => play(true)}
+          onPause={() => play(false)}
+          onEnded={() => next(1)}
+          onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
+        />
+        <motion.div
+          layout="size"
+          transition={{ type: "spring", stiffness: 330, damping: 29 }}
+          className={"island " + (open ? "expanded" : "") + " tone" + theme}
+          onMouseEnter={() => {
+            if (matchMedia("(hover:hover)").matches && !open)
+              hover.current = window.setTimeout(() => setOpen(true), 350);
+          }}
+          onMouseLeave={() => clearTimeout(hover.current)}
+          onPointerDown={() => clearTimeout(hover.current)}
+        >
+          <button
+            ref={toggle}
+            className="summary"
+            aria-expanded={open}
+            aria-label={open ? "Collapse island" : "Expand island"}
+            onClick={() => setOpen(!open)}
+          >
+            {tab === 0 ? (
+              <Artwork />
+            ) : (
+              <img alt="" width="30" src={base + "/orb.svg"} />
+            )}
+            <span className="grow text-left">
+              <b>{tab === 0 ? songs[song] : tabs[tab]}</b>
+              <small>
+                {tab === 0
+                  ? "ORB Sessions"
+                  : tab === 1
+                    ? duration(seconds)
+                    : "Interactive preview"}
+              </small>
+            </span>
+            {open ? (
+              <ChevronUp size={19} />
+            ) : tab === 0 ? (
+              <Wave active={playing} />
+            ) : (
+              <span>{clock()}</span>
+            )}
+          </button>
+          {open && (
+            <div className="panel">
+              <div className="tabs">
+                {tabs.map((n, i) => {
+                  const Icon = icons[i];
+                  return (
+                    <button
+                      key={n}
+                      aria-label={n}
+                      title={n}
+                      aria-pressed={tab === i}
+                      onClick={() => pick(i)}
+                    >
+                      <Icon size={17} />
+                    </button>
+                  );
+                })}
+              </div>
+              <motion.div
+                key={tab}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="pane"
+              >
+                {tab === 0 && (
+                  <>
+                    <div className="flex items-center gap-3">
+                      <small>{duration(Math.floor(elapsed))}</small>
+                      <input
+                        type="range"
+                        aria-label="Playback position"
+                        max={24}
+                        value={elapsed}
+                        step=".1"
+                        onChange={(e) => {
+                          if (audio.current)
+                            audio.current.currentTime = Number(e.target.value);
+                          seek(Number(e.target.value));
+                        }}
+                      />
+                      <small>0:24</small>
+                    </div>
+                    <div className="controls">
+                      <button
+                        aria-label="Previous track"
+                        onClick={() => next(-1)}
+                      >
+                        <SkipBack />
+                      </button>
+                      <button
+                        className="round"
+                        aria-label={playing ? "Pause music" : "Play music"}
+                        onClick={() =>
+                          playing ? audio.current?.pause() : listen()
+                        }
+                      >
+                        {playing ? <Pause /> : <Play />}
+                      </button>
+                      <button aria-label="Next track" onClick={() => next(1)}>
+                        <SkipForward />
+                      </button>
+                    </div>
+                    <small>Original demo audio · {song + 1} of 3</small>
+                  </>
+                )}
+                {tab === 1 && (
+                  <>
+                    <div className="controls">
+                      <strong>{duration(seconds)}</strong>
+                      <button
+                        className="round"
+                        aria-label={end ? "Pause timer" : "Start timer"}
+                        onClick={() => {
+                          setLeft(seconds);
+                          tick(Date.now());
+                          run(end ? 0 : Date.now() + (seconds || 1500) * 1000);
+                        }}
+                      >
+                        {end ? <Pause /> : <Play />}
+                      </button>
+                      <button
+                        aria-label="Reset timer"
+                        onClick={() => {
+                          run(0);
+                          setLeft(1500);
+                        }}
+                      >
+                        <RotateCcw size={19} />
+                      </button>
+                    </div>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const field = e.currentTarget.querySelector("input")!;
+                        if (field.value.trim()) {
+                          setTasks([
+                            ...tasks,
+                            { name: field.value, done: false },
+                          ]);
+                          field.value = "";
+                        }
+                      }}
+                    >
+                      <input
+                        required
+                        maxLength={80}
+                        placeholder="Add a task"
+                        aria-label="New task"
+                      />
+                      <button aria-label="Add task">
+                        <Plus />
+                      </button>
+                    </form>
+                    {tasks.map((task, i) => (
+                      <label key={i}>
+                        <input
+                          type="checkbox"
+                          checked={task.done}
+                          onChange={() =>
+                            setTasks(
+                              tasks.map((x, j) =>
+                                j === i ? { ...x, done: !x.done } : x,
+                              ),
+                            )
+                          }
+                        />
+                        {task.name}
+                      </label>
+                    ))}
+                  </>
+                )}
+                {tab === 2 && (
+                  <>
+                    <textarea
+                      aria-label="Quick note"
+                      placeholder="Capture a thought…"
+                      value={note}
+                      onChange={(e) => write(e.target.value)}
+                    />
+                    <small>Kept in this tab until refresh</small>
+                  </>
+                )}
+                {tab === 3 && (
+                  <>
+                    <div className="between">
+                      Local time <b>{clock()}</b>
+                    </div>
+                    <div className="between">
+                      <select
+                        aria-label="Time zone"
+                        value={zone}
+                        onChange={(e) => setZone(e.target.value)}
+                      >
+                        {[
+                          "Asia/Tokyo",
+                          "America/New_York",
+                          "Europe/London",
+                          "Africa/Lusaka",
+                          "Australia/Sydney",
+                        ].map((z) => (
+                          <option key={z}>{z}</option>
+                        ))}
+                      </select>
+                      <b>{clock(zone)}</b>
+                    </div>
+                  </>
+                )}
+                {tab === 4 && (
+                  <>
+                    <Stats week={week} />
+                    <button className="minor" onClick={() => setWeek(!week)}>
+                      Show {week ? 30 : 7} days
+                    </button>
+                  </>
+                )}
+                {tab === 5 && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {walls.map((w, i) => (
+                      <button
+                        key={w}
+                        className="minor"
+                        aria-pressed={theme === i}
+                        onClick={() => change(i)}
+                      >
+                        {w}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {tab === 6 && (
+                  <>
+                    <p>See how a reminder appears above your work.</p>
+                    <button
+                      className="minor"
+                      onClick={() => {
+                        setOpen(false);
+                        notify("Demo reminder · Take a break");
+                      }}
+                    >
+                      Send test notification
+                    </button>
+                  </>
+                )}
+              </motion.div>
+            </div>
+          )}
+        </motion.div>
+        <AnimatePresence>
+          {alert && (
+            <motion.div
+              className="toast"
+              role="status"
+              initial={{ opacity: 0, y: -15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+            >
+              <Bell size={17} />
+              {alert}
+            </motion.div>
+          )}
+        </AnimatePresence>
+        <div aria-hidden className="taskbar">
+          <Windows />
+          <Search />
+          <Folder fill="#ffcc55" color="#ffcc55" />
+          <span className="browser" />
+          <Mail fill="#248dfa" />
+          <MessageCircle fill="#9146df" />
+          <img width="24" alt="" src={base + "/orb.svg"} />
+          <aside>
+            <Wifi />
+            <Volume2 />
+            <BatteryFull />
+            {clock()}
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const scenes = [
+  [
+    "Music",
+    "Keep the music playing.",
+    "Skip a track or pause your active Windows player. Try the original music samples in the live demo.",
+  ],
+  [
+    "Productivity",
+    "A quieter way to focus.",
+    "Set a timer, add a task and jot down a thought. The countdown stays in the pill.",
+  ],
+  [
+    "AI Assistant",
+    "Ask without switching tabs.",
+    "Send a question to OpenAI with your own API key. The preview shows a sample exchange.",
+  ],
+  [
+    "Developer Intelligence",
+    "Follow a release.",
+    "Check GitHub activity, deployment status and local Claude Code or Codex token usage.",
+  ],
+  [
+    "Founder Analytics",
+    "See how business is moving.",
+    "Check Stripe charges and Plausible traffic. Sample figures below illustrate the layout.",
+  ],
+  [
+    "Personalisation",
+    "Find your fit.",
+    "Adjust the glass, width and placement. Explore additional shape and colour concepts in the playground.",
+  ],
+  [
+    "System Monitoring",
+    "See what’s working.",
+    "Inspect CPU, memory, battery and network activity from the Windows app.",
+  ],
+  [
+    "Smart Notifications",
+    "A gentle heads-up.",
+    "Surface a reminder or a completed focus session inside ORB.",
+  ],
+  [
+    "Clipboard History",
+    "Keep the last few copies.",
+    "Opt in to hold up to 15 text snippets in memory. The demo never reads your clipboard.",
+  ],
+  [
+    "File Management",
+    "Set files aside.",
+    "Pin up to 50 paths on the desktop shelf and reveal them in Explorer.",
+  ],
+];
+export const modes = [
+  "Founder",
+  "Developer",
+  "Student",
+  "Gaming",
+  "Music",
+  "Deep Focus",
+];
+export function Sample({
+  index,
+  mode,
+  alternate = false,
+}: {
+  index: number;
+  mode?: string;
+  alternate?: boolean;
+}) {
+  const Icon = [
+    Music2,
+    Timer,
+    Bot,
+    CodeXml,
+    ChartNoAxesCombined,
+    Palette,
+    Activity,
+    Bell,
+    Clipboard,
+    File,
+  ][index];
+  return (
+    <div
+      className="sample"
+      style={alternate && index === 5 ? { background: "#0008" } : undefined}
+    >
+      <div className="flex items-center gap-3">
+        <Icon size={18} />
+        <b>{mode || scenes[index][0]}</b>
+        <small className="ml-auto">Simulated</small>
+      </div>
+      {index === 0 ? (
+        <div className="audioRow">
+          <Artwork />
+          <div className="grow">
+            {alternate ? "Still Water" : "Afterglow"}
+            <small>ORB Sessions</small>
+          </div>
+          <Wave />
+        </div>
+      ) : index === 1 ? (
+        <div className="between">
+          <strong>{alternate ? "5:00" : "24:16"}</strong>
+          {alternate
+            ? "Break"
+            : mode === "Student"
+              ? "Review notes"
+              : "Focus session"}
+          <Pause size={20} />
+        </div>
+      ) : index === 2 ? (
+        <div className="answer">
+          {alternate ? "How do I wrap up?" : "What’s a good first step?"}
+          <p>
+            {alternate
+              ? "Write down what’s next before you stop."
+              : "Pick one task and give it 25 minutes."}
+          </p>
+        </div>
+      ) : index === 3 ? (
+        <div className="between">
+          <CodeXml />
+          {alternate ? "pull/42 · Preview" : "main · Production"}{" "}
+          <span className="success">{alternate ? "Building" : "Deployed"}</span>
+        </div>
+      ) : index === 4 ? (
+        <Stats week={alternate} />
+      ) : index === 5 ? (
+        <div className="between">
+          Glass opacity <progress value={alternate ? 50 : 80} max={100} />
+          {alternate ? 50 : 80}%
+        </div>
+      ) : index === 6 ? (
+        <div className="between">
+          {alternate ? (
+            <>
+              Battery 75% <progress value={75} max={100} />
+              On AC
+            </>
+          ) : (
+            <>
+              CPU 18% <progress value={18} max={100} />
+              RAM 42%
+            </>
+          )}
+        </div>
+      ) : index === 7 ? (
+        <div className="between">
+          <Bell />
+          {alternate ? "Focus complete" : "Stand-up in 5 minutes"}{" "}
+          <small>Now</small>
+        </div>
+      ) : index === 8 ? (
+        <div className="between">
+          Copied text{" "}
+          <span>{alternate ? "Meeting agenda" : "Launch checklist"}</span>
+        </div>
+      ) : (
+        <div className="between">
+          <Folder />
+          {alternate ? "Notes.txt" : "Brief.pdf"}{" "}
+          <span>{alternate ? "8 KB" : "2.4 MB"}</span>
+        </div>
+      )}
+    </div>
+  );
+}

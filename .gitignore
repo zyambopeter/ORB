@@ -4,3 +4,8 @@ src-tauri/target
 src-tauri/gen
 *.log
 /website/ORB-*-Setup.exe
+/website/.next/
+/website/out/
+/website/next-env.d.ts
+/website/public/ORB-*-Setup.exe
+/website/public/ORB-*.sha256

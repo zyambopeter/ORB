@@ -1,0 +1,15 @@
+import { existsSync } from "node:fs";
+const name = "ORB-0.1.0-x64-Setup.exe";
+export default {
+  outputFileTracingRoot: process.cwd(),
+  output: "export",
+  basePath: process.env.SITE_PATH || "",
+  env: {
+    NEXT_PUBLIC_BASE: process.env.SITE_PATH || "",
+    NEXT_PUBLIC_INSTALLER:
+      existsSync("public/" + name) && existsSync("public/ORB-0.1.0.sha256")
+        ? name
+        : "",
+  },
+  devIndicators: false,
+};
