@@ -202,7 +202,7 @@ function Tour() {
 function Modes() {
   const [i, set] = useState(0);
   return (
-    <section className="section split">
+    <section id="smart-modes" className="section split">
       <div>
         <span className="eyebrow">Smart modes · Coming soon</span>
         <h2>Switch your setup.</h2>
@@ -349,7 +349,7 @@ function Marketplace() {
           </button>
         ))}
       </div>
-      <div className="market">
+      <div id="marketplace" className="market">
         {services.map(([name, detail], i) => {
           const status = i < 7 ? "Early build" : "Coming soon";
           const Fallback = (
@@ -451,7 +451,7 @@ export default function Page() {
           </div>
           <Demo launch={launch} />
           <p className="caption">
-            Interactive preview · Hover or click the island to explore
+            Interactive preview · Hover to open · Scroll over the island to switch tools
           </p>
         </section>
         <Tour />
@@ -495,6 +495,7 @@ export default function Page() {
         <section id="download">
           <img
             className="floating"
+            loading="lazy"
             src={base + "/orb.svg"}
             width="94"
             height="94"
@@ -542,7 +543,6 @@ export default function Page() {
         <div>
           <a href={repo}>GitHub ↗</a>
           <a href="https://github.com/zyambopeter">Creator ↗</a>
-          <span>Discord · Coming soon</span>
         </div>
       </footer>
       <dialog ref={dialog} onClose={() => read("")}>

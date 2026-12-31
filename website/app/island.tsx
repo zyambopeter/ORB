@@ -50,6 +50,7 @@ const tabs = [
   "Founder",
   "Theme",
   "Alerts",
+  "AI usage",
 ];
 const icons = [
   Music2,
@@ -59,6 +60,7 @@ const icons = [
   ChartNoAxesCombined,
   Palette,
   Bell,
+  Bot,
 ];
 function padded(n: number) {
   return String(n).padStart(2, "0");
@@ -141,6 +143,22 @@ export function Demo({ launch }: { launch: number }) {
   const audio = useRef<HTMLAudioElement>(null),
     hover = useRef(0),
     toggle = useRef<HTMLButtonElement>(null);
+  const island = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = island.current;
+    if (!node || !open) return;
+    let last = -Infinity;
+    function switchTool(event: WheelEvent) {
+      if (event.ctrlKey || !event.deltaY ||
+          (event.target as Element).closest("textarea,select,input")) return;
+      event.preventDefault();
+      if (performance.now() - last < 450) return;
+      last = performance.now();
+      pick(i => (i + Math.sign(event.deltaY) + tabs.length) % tabs.length);
+    }
+    node.addEventListener("wheel", switchTool, { passive: false });
+    return () => node.removeEventListener("wheel", switchTool);
+  }, [open]);
   const seconds = end ? Math.max(0, Math.ceil((end - now) / 1000)) : left;
   useEffect(() => {
     if (launch) {
@@ -210,6 +228,7 @@ export function Demo({ launch }: { launch: number }) {
           onTimeUpdate={(e) => seek(e.currentTarget.currentTime)}
         />
         <motion.div
+          ref={island}
           layout="size"
           transition={{ type: "spring", stiffness: 330, damping: 29 }}
           className={"island " + (open ? "expanded" : "") + " tone" + theme}
@@ -437,6 +456,18 @@ export function Demo({ launch }: { launch: number }) {
                         {w}
                       </button>
                     ))}
+                  </div>
+                )}
+                {tab === 7 && (
+                  <div className="grid gap-3">
+                    <b>AI usage · Sample day</b>
+                    <label>Claude Code · 42k tokens
+                      <progress className="w-full" max={100} value={42} />
+                    </label>
+                    <label>Codex · 28k tokens
+                      <progress className="w-full" max={100} value={28} />
+                    </label>
+                    <small>70% of a 100k daily budget</small>
                   </div>
                 )}
                 {tab === 6 && (

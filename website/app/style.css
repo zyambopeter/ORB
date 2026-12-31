@@ -1086,3 +1086,6 @@ dialog button {
     gap: 7px;
   }
 }
+.tabs button { flex: 1; display: grid; place-items: center; padding-inline: 0; }
+.failure { min-height: 95vh; display: grid; place-content: center; text-align: center; gap: 24px; padding: 24px; }
+.failure .cta { justify-self: center; }

@@ -7,12 +7,13 @@ from playwright.sync_api import sync_playwright, expect
 
 url = getenv("SITE_URL", "http://127.0.0.1:3199/")
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path=which("chromium"))
+    browser = p.chromium.launch(executable_path=None if getenv("CI") else which("chromium"))
     for width in (1440, 390, 820, 320):
         page = browser.new_page(viewport={"width": width, "height": 900},
                                 reduced_motion="no-preference" if width == 1440 else "reduce")
         page.set_default_timeout(5000)
         errors = []
+        page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
         page.goto(url, wait_until="networkidle")
@@ -43,6 +44,8 @@ with sync_playwright() as p:
         page.locator(".tabs [aria-label=Founder]").click()
         button("Show 7 days").click()
         expect(page.locator(".pane .stats")).to_contain_text("7 days")
+        button("AI usage").click()
+        expect(page.locator(".pane")).to_contain_text("70%")
         button("Theme").click()
         button("Midnight").click()
         button("Alerts").click()
@@ -56,8 +59,18 @@ with sync_playwright() as p:
         page.locator(".settings input").first.press("ArrowLeft")
         button("Reset").click()
         assert page.evaluate("document.body.scrollWidth <= innerWidth")
-        button("Privacy Policy").click()
-        button("Close").click()
+        for name in ["Privacy Policy", "About", "Terms", "Refund Policy"]:
+            button(name).click()
+            expect(page.locator("dialog h3")).to_have_text(name)
+            button("Close").click()
+        expect(page.locator("#pricing .plans article")).to_have_count(5)
+        for q in page.locator("summary").all():
+            q.click()
+            expect(q.locator("..")).to_have_attribute("open", "")
+        if button("Menu").is_visible():
+            button("Menu").click()
+        page.locator('nav a[href="#pricing"]').click()
+        page.wait_for_url("**/#pricing")
         page.locator("header .cta").click()
         link = page.locator("#download a.white")
         if link.count():

@@ -3,7 +3,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build --webpack"
+    "build": "next build --webpack",
+    "lint": "eslint app",
+    "typecheck": "tsc --noEmit --incremental false",
+    "release": "node release.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.2",
@@ -20,6 +23,8 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "simple-icons": "^16.42.0"
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "typescript-eslint": "^8.79.0"
   }
 }

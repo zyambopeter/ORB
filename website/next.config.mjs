@@ -7,7 +7,7 @@ export default {
   env: {
     NEXT_PUBLIC_BASE: process.env.SITE_PATH || "",
     NEXT_PUBLIC_INSTALLER:
-      existsSync("public/" + name) && existsSync("public/ORB-0.1.0.sha256")
+      process.env.ORB_RELEASE === "1" || (existsSync("public/" + name) && existsSync("public/ORB-0.1.0.sha256"))
         ? name
         : "",
   },
