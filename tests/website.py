@@ -34,7 +34,12 @@ with sync_playwright() as p:
         page.wait_for_timeout(600)
         assert page.evaluate("document.querySelector('.island').getBoundingClientRect().right <= innerWidth")
         button("Play music").click()
-        page.wait_for_function("document.querySelector('audio').currentTime > 0")
+        for attempt in range(100):
+            if page.locator("audio").evaluate("audio => audio.currentTime") > 0:
+                break
+            page.wait_for_timeout(100)
+        else:
+            raise AssertionError("Audio playback did not advance")
         button("Next track").click()
         expect(page.locator(".summary")).to_contain_text("Still Water")
         button("Pause music").click()
