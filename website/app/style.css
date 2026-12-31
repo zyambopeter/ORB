@@ -1089,3 +1089,573 @@ dialog button {
 .tabs button { flex: 1; display: grid; place-items: center; padding-inline: 0; }
 .failure { min-height: 95vh; display: grid; place-content: center; text-align: center; gap: 24px; padding: 24px; }
 .failure .cta { justify-self: center; }
+
+/* Light surfaces around the dark desktop UI */
+:root {
+  color-scheme: light;
+  background: #fcfcfd;
+  color: #111217;
+  scroll-padding-top: 96px;
+  --line: #29344a1a;
+  --glass:
+    inset 0 1px 1px white, 0 0 0 1px #25395611, 0 8px 28px #25395610,
+    0 2px 5px #25395609;
+}
+header {
+  top: 16px;
+  margin: 0 auto;
+  width: min(1152px, 92%);
+  border: none;
+  border-radius: 36px;
+}
+header,
+.visibleNav,
+dialog,
+.cta {
+  background: #ffffffb8;
+  backdrop-filter: blur(18px) saturate(135%);
+  box-shadow: var(--glass);
+}
+.bar {
+  height: 64px;
+  padding: 0 12px 0 24px;
+}
+.brand img,
+.floating {
+  filter: invert(1);
+}
+.brand {
+  letter-spacing: 0.09em;
+  gap: 8px;
+}
+nav {
+  color: #373e4c;
+  gap: 32px;
+}
+nav a {
+  position: relative;
+  padding: 8px 0;
+}
+nav a:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transition: transform 0.3s;
+  border-radius: 4px;
+}
+nav a:is(:hover, [aria-current]):after {
+  transform: scaleX(1);
+}
+.bar .cta {
+  min-height: 40px;
+  padding-inline: 20px;
+}
+button:hover,
+a:hover,
+footer .brand {
+  color: #08090b;
+}
+.cta {
+  transition:
+    translate 0.24s,
+    transform 0.24s,
+    background 0.24s,
+    box-shadow 0.24s;
+}
+.cta:hover {
+  background: white;
+  box-shadow:
+    var(--glass),
+    0 8px 16px #34426012;
+}
+.white,
+.white:hover,
+.choices button[aria-pressed="true"] {
+  background: #121316;
+  color: white;
+  box-shadow:
+    inset 0 1px 2px #ffffff40,
+    0 5px 12px #10172820;
+}
+.white:hover {
+  background: #28292e;
+}
+.cta:active {
+  transform: scale(0.96);
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  margin-top: -64px;
+  padding-top: 64px;
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: -8% -10% 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 46% 47% at 21% 35%, #cce4ffcc, transparent),
+    radial-gradient(ellipse 40% 40% at 82% 39%, #ffdfc9bb, transparent),
+    linear-gradient(#f1f4fa, white 28%, #edf0f6 56%, #fcfcfd 94%);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(5%, 2%, 0) scale(1.04);
+  }
+}
+.headline {
+  padding-top: clamp(88px, 12vh, 136px);
+}
+h1 {
+  color: #101116;
+  font-size: clamp(48px, 7.3vw, 112px);
+  font-weight: 610;
+}
+h1 span {
+  background-image: linear-gradient(160deg, #191b21 14%, #697384 94%);
+}
+p,
+small,
+.headline small,
+.caption,
+.market small,
+.plans article div,
+.eyebrow,
+footer,
+.checksum,
+.settings output {
+  color: #505866;
+}
+.headline p {
+  margin: 24px auto 32px;
+  color: #414854;
+}
+.monitor {
+  width: min(1200px, 90%);
+  background: #ffffff82;
+  padding: 8px;
+  box-shadow:
+    var(--glass),
+    0 28px 52px -20px #23344c42;
+  transform-origin: 50% 0;
+}
+.scenery {
+  position: absolute;
+  inset: -4% 0;
+  z-index: -1;
+}
+.screen,
+.sample,
+.custom {
+  color-scheme: dark;
+  color: white;
+}
+:is(.screen, .sample, .custom) :is(small, p) {
+  color: #bbc0cc;
+}
+.screen button:hover {
+  color: white;
+}
+.screen .round:hover {
+  color: black;
+}
+.screen .summary {
+  min-height: 60px;
+}
+.section,
+footer,
+details,
+.settings label,
+.plans small,
+.market article {
+  border-color: var(--line);
+}
+.section,
+footer {
+  padding-block: clamp(64px, 9vw, 120px);
+}
+article,
+.settings select,
+.choices button,
+.previewAction {
+  background: white;
+  color: #313744;
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 12px #27304606;
+}
+.choices button:hover,
+.previewAction:hover {
+  color: #111;
+  background: #e9edf3;
+}
+.choices button,
+.previewAction {
+  min-height: 40px;
+}
+.market img {
+  filter: none;
+}
+.plans article,
+.market article {
+  border-radius: 24px;
+  transition:
+    box-shadow 0.35s,
+    scale 0.35s,
+    background 0.35s;
+}
+.plans strong,
+summary svg,
+.cta svg,
+.link svg {
+  transition: transform 0.32s;
+  transform-origin: center;
+}
+.plans strong {
+  transform-origin: left;
+}
+@media (hover: hover) {
+  article:hover {
+    scale: 1.018;
+    box-shadow: var(--glass);
+  }
+  .plans article:hover strong {
+    transform: scale(1.06);
+  }
+  .cta:hover svg {
+    transform: scale(1.1);
+  }
+  .link:hover svg {
+    transform: rotate(-45deg);
+  }
+}
+.settings input {
+  accent-color: #171922;
+  min-height: 36px;
+}
+.settings input:active {
+  accent-color: #4f6080;
+}
+#download {
+  background: linear-gradient(#f0f4fa, #fff);
+}
+dialog {
+  background: #fffffff2;
+}
+dialog::backdrop {
+  background: #14213145;
+}
+:focus-visible {
+  outline-color: #2874ce;
+}
+.screen :focus-visible {
+  outline-color: #92c7ff;
+}
+.stickyScene {
+  background: #eff4fa;
+  transition: background-color 0.85s;
+}
+.stickyScene:is([data-step="0"], [data-step="5"]) {
+  background: #fff3ec;
+}
+.stickyScene:is([data-step="2"], [data-step="1"]) {
+  background: #efeff9;
+}
+.stickyScene[data-step="4"] {
+  background: #eaf6f4;
+}
+.stickyScene h2 {
+  font-size: clamp(32px, 4.7vw, 68px);
+}
+.stickyScene .choices {
+  max-width: 940px;
+}
+.showcase {
+  background: none;
+  padding: 24px 0;
+}
+.stage {
+  height: 216px;
+  display: grid;
+  place-items: center;
+  grid-template-rows: 164px 52px;
+}
+.shell {
+  max-width: 86vw;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  box-shadow:
+    0 16px 32px -10px #12162150,
+    inset 0 1px 1px #fff3;
+}
+.shell .sample {
+  width: 100%;
+  height: auto;
+  background: transparent !important;
+  box-shadow: none;
+  padding: 16px;
+}
+.shell .sample p {
+  min-height: 0;
+}
+.rest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 0 8px;
+}
+.rest .art {
+  width: 32px;
+  height: 32px;
+}
+.previewAction {
+  margin: 0;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+}
+.headline > *,
+.monitor,
+.stickyScene h2,
+.visibleNav {
+  animation: rise 0.76s cubic-bezier(0.2, 0.75, 0.25, 1) backwards;
+}
+.headline p {
+  animation-delay: 0.09s;
+}
+.headline .actions,
+.headline small {
+  animation-delay: 0.18s;
+}
+.monitor {
+  animation-delay: 0.28s;
+}
+.stickyScene h2,
+.visibleNav {
+  animation-duration: 0.35s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [style*="--delay"] {
+    transition:
+      opacity 0.65s var(--delay),
+      translate 0.65s var(--delay),
+      scale 0.3s,
+      box-shadow 0.3s;
+  }
+  .waiting:not(:focus-within) {
+    opacity: 0;
+    translate: 0 20px;
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      height: 0;
+      overflow: hidden;
+      transition:
+        height 0.32s,
+        content-visibility 0.32s allow-discrete;
+    }
+    details[open]::details-content {
+      height: auto;
+    }
+  }
+}
+@media (max-width: 800px) {
+  header {
+    top: 8px;
+    width: 95%;
+  }
+  .bar {
+    padding: 0 8px 0 16px;
+    gap: 8px;
+    height: 56px;
+  }
+  .bar .cta {
+    padding-inline: 12px;
+  }
+  .menu {
+    width: 40px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .visibleNav {
+    border-radius: 24px;
+    background: #fffffff5;
+    gap: 8px;
+  }
+  .visibleNav a {
+    padding: 12px;
+  }
+  .monitor {
+    width: 95%;
+    padding: 5px;
+  }
+  .headline {
+    padding-top: 72px;
+  }
+  .stickyScene {
+    padding: 16px 4%;
+  }
+  .stickyScene h2 {
+    min-height: 2.15em;
+    display: grid;
+    align-items: center;
+    margin: 8px 0;
+  }
+  .stickyScene .choices {
+    gap: 4px;
+  }
+  .stickyScene .choices button {
+    font-size: 12px;
+    padding: 6px 10px;
+    min-height: 36px;
+  }
+  .showcase {
+    padding: 8px 0;
+  }
+}
+@media (max-width: 600px) {
+  h1 {
+    font-size: clamp(48px, 14vw, 80px);
+  }
+  .market article {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .headline p {
+    max-width: 360px;
+  }
+  .actions {
+    flex-wrap: wrap;
+  }
+  .plans article {
+    border-radius: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .bar {
+    padding-left: 10px;
+    gap: 2px;
+  }
+  .bar .cta {
+    padding-inline: 8px;
+  }
+  .plans {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 800px), (update: slow) {
+  header,
+  .taskbar,
+  .cta,
+  dialog,
+  .visibleNav {
+    backdrop-filter: blur(7px);
+  }
+  header {
+    background: #ffffffe8;
+  }
+  .hero:before {
+    animation: none;
+  }
+}
+.wall:not(.wall3) {
+  background: #dde3ed;
+}
+.wall img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition:
+    opacity 0.55s,
+    transform 1.2s;
+}
+.wall img.ready {
+  opacity: 1;
+}
+.wall:has(img:not(.ready)) {
+  animation: skeleton 1s ease-in-out infinite alternate;
+}
+@keyframes skeleton {
+  to {
+    background-color: #f1f3f7;
+  }
+}
+@media (hover: hover) {
+  .frame:hover .wall img {
+    transform: scale(1.035);
+  }
+}
+@media (max-width: 600px) {
+  .screen .wall img {
+    object-position: 40% center;
+  }
+}
+.settings [role="switch"] {
+  appearance: none;
+  cursor: pointer;
+  min-height: 24px;
+  width: 42px;
+  border-radius: 16px;
+  background: #a2a9b4;
+  padding: 3px;
+  transition: background 0.2s;
+}
+.settings [role="switch"]:checked {
+  background: #151619;
+}
+.settings [role="switch"]:before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px #0003;
+  transition: transform 0.25s;
+}
+.settings [role="switch"]:checked:before {
+  transform: translateX(18px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings label:has([role="switch"]) {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .tabs button {
+    min-height: 40px;
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding-inline: 4px;
+  }
+  .controls button,
+  footer button,
+  footer a {
+    min-height: 40px;
+  }
+}
+@media (min-width: 801px) and (max-height: 820px) {
+  .stickyScene {
+    padding: 12px 4%;
+  }
+  .stickyScene h2 {
+    margin: 12px 0;
+  }
+  .showcase {
+    padding: 8px 0;
+  }
+}

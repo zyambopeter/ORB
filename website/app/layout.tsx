@@ -1,6 +1,6 @@
 import localFont from "next/font/local";
-const inter = localFont({
-  src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+const geist = localFont({
+  src: "../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2",
   display: "swap",
 });
 import "./style.css";
@@ -25,7 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head><link rel="preload" href={(process.env.NEXT_PUBLIC_BASE || "") + "/alpine.webp"} as="image" /></head>
-      <body className={inter.className}>{children}</body>
+      <body className={geist.className}>{children}</body>
     </html>
   );
 }

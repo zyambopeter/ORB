@@ -1,6 +1,12 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from "framer-motion";
 import {
   Play,
   Pause,
@@ -81,14 +87,30 @@ export function Windows() {
     </svg>
   );
 }
-export function Wallpaper({ wall }: { wall: number }) {
+export function Wallpaper({
+  wall,
+  eager = false,
+}: {
+  wall: number;
+  eager?: boolean;
+}) {
+  const [loaded, setLoaded] = useState(eager);
   return (
-    <div
-      className={"wall wall" + wall}
-      style={{
-        backgroundImage: wall === 3 ? "none" : "url(" + base + "/alpine.webp)",
-      }}
-    />
+    <div className={"wall wall" + wall}>
+      {wall !== 3 && (
+        <img
+          alt=""
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          src={base + "/alpine.webp"}
+          ref={(image) => {
+            if (image?.complete && image.naturalWidth) setLoaded(true);
+          }}
+          onLoad={() => setLoaded(true)}
+          className={loaded ? "ready" : ""}
+        />
+      )}
+    </div>
   );
 }
 export function Wave({ active = true }) {
@@ -126,6 +148,14 @@ export function Stats({ week = false }: { week?: boolean }) {
   );
 }
 export function Demo({ launch }: { launch: number }) {
+  const monitor = useRef<HTMLDivElement>(null);
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: monitor,
+    offset: ["start 60%", "start start"],
+  });
+  const scale = useTransform(scrollYProgress, [0, 1], [0.94, 1.035]);
+  const y = useTransform(scrollYProgress, [0, 1], ["-3%", "3%"]);
   const [open, setOpen] = useState(false),
     [tab, pick] = useState(0),
     [song, select] = useState(0),
@@ -170,7 +200,11 @@ export function Demo({ launch }: { launch: number }) {
     tick(Date.now());
     const i = setInterval(() => tick(Date.now()), 1000);
     const close = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        if (toggle.current?.parentElement?.contains(document.activeElement))
+          toggle.current.focus();
+        setOpen(false);
+      }
     };
     window.addEventListener("keydown", close);
     return () => {
@@ -215,9 +249,16 @@ export function Demo({ launch }: { launch: number }) {
       : "—";
   }
   return (
-    <div id="demo" className="monitor">
+    <motion.div
+      ref={monitor}
+      id="demo"
+      className="monitor"
+      style={{ scale: reduced ? 1 : scale }}
+    >
       <div className="screen">
-        <Wallpaper wall={theme} />
+        <motion.div className="scenery" style={{ y: reduced ? 0 : y }}>
+          <Wallpaper eager wall={theme} />
+        </motion.div>
         <audio
           ref={audio}
           preload="none"
@@ -518,7 +559,7 @@ export function Demo({ launch }: { launch: number }) {
           </aside>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
 

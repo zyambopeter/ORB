@@ -1,8 +1,10 @@
 "use client";
+import { useEffects } from "./effects";
 import { useRef, useState, useEffect } from "react";
 import {
   MotionConfig,
   motion,
+  useTransform,
   useMotionValueEvent,
   useScroll,
   useReducedMotion,
@@ -131,8 +133,32 @@ function Download() {
     </a>
   );
 }
+const chapters = [-1, 0, 7, 2, 4, 1, 5, 3, 6, 8, 9];
+const titles = [
+  "Overview",
+  "Music",
+  "Notifications",
+  "AI assistant",
+  "Revenue",
+  "Productivity",
+  "Customisation",
+];
+const shapes = [
+  [184, 48, 24],
+  [360, 136, 32],
+  [314, 116, 26],
+  [370, 152, 32],
+  [360, 144, 28],
+  [336, 136, 32],
+  [350, 132, 24],
+];
 function Example({ index }: { index: number }) {
-  const [alt, toggle] = useState(false);
+  const [alternate, toggle] = useState<number | null>(null);
+  useEffect(() => toggle(null), [index]);
+  const alt = alternate === index;
+  const [width, height, borderRadius] =
+    shapes[chapters.indexOf(index)] || shapes[1];
+  const reduced = useReducedMotion();
   const actions = [
     "Preview next track",
     "Show break",
@@ -146,52 +172,84 @@ function Example({ index }: { index: number }) {
     "Next file",
   ];
   return (
-    <>
-      <div aria-live="polite">
-        <Sample index={index} alternate={alt} />
-      </div>
-      <button className="previewAction" onClick={() => toggle(!alt)}>
-        {alt ? "Back to example" : actions[index]}
-      </button>
-    </>
+    <div className="stage">
+      <motion.div
+        className="shell"
+        initial={false}
+        animate={{
+          width,
+          height,
+          borderRadius,
+          backgroundColor: alt && index === 5 ? "#0009" : "#060607",
+        }}
+        transition={
+          reduced
+            ? { duration: 0 }
+            : { type: "spring", stiffness: 280, damping: 28 }
+        }
+      >
+        <motion.div
+          key={index}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: reduced ? 0 : 0.24,
+            delay: reduced ? 0 : 0.07,
+          }}
+        >
+          {index < 0 ? (
+            <div className="rest">
+              <Artwork />
+              <Wave active />
+            </div>
+          ) : (
+            <Sample index={index} alternate={alt} />
+          )}
+        </motion.div>
+      </motion.div>
+      {index >= 0 && (
+        <button
+          className="previewAction"
+          onClick={() => toggle(alt ? null : index)}
+        >
+          {alt ? "Back to example" : actions[index]}
+        </button>
+      )}
+    </div>
   );
 }
 function Tour() {
   const ref = useRef<HTMLDivElement>(null);
-  const [index, set] = useState(0);
+  const [index, set] = useState(-1);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end end"],
   });
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    if (!reduced && window.innerHeight > 710 && v > 0 && v < 1)
-      set(Math.min(5, Math.floor(v * 6)));
+  const chapter = useTransform(scrollYProgress, (v) =>
+    Math.min(6, Math.floor(v * 7)),
+  );
+  useMotionValueEvent(chapter, "change", (v) => {
+    if (!reduced && window.innerHeight > 710) set(chapters[v]);
   });
+  const scene = scenes[index] || [
+    "Overview",
+    "Everything. One Island.",
+    "Your music, AI, productivity and business. Always one hover away.",
+  ];
   return (
     <section ref={ref} className="tour" id="features">
-      <div className="stickyScene">
+      <div className="stickyScene" data-step={index}>
         <span className="eyebrow">The island in motion</span>
-        <h2>{scenes[index][1]}</h2>
-        <p>{scenes[index][2]}</p>
+        <h2 key={index}>{scene[1]}</h2>
+        <p>{scene[2]}</p>
         <div className="showcase">
-          <motion.div
-            key={index}
-            initial={{ opacity: 0, scale: 0.86, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: "spring", damping: 21, stiffness: 230 }}
-          >
-            <Example index={index} />
-          </motion.div>
+          <Example index={index} />
         </div>
         <div className="choices">
-          {scenes.map(([name], i) => (
-            <button
-              aria-pressed={index === i}
-              onClick={() => set(i)}
-              key={name}
-            >
-              {name}
+          {chapters.map((i, j) => (
+            <button aria-pressed={index === i} onClick={() => set(i)} key={i}>
+              {titles[j] || scenes[i][0]}
             </button>
           ))}
         </div>
@@ -228,12 +286,19 @@ function Modes() {
   );
 }
 function Playground() {
+  const [wave, setWave] = useState(true);
   const [v, set] = useState(defaults);
   return (
     <section className="section" id="playground">
       <div className="flex items-center justify-between">
         <span className="eyebrow">Customisation playground</span>
-        <button className="link" onClick={() => set(defaults)}>
+        <button
+          className="link"
+          onClick={() => {
+            set(defaults);
+            setWave(true);
+          }}
+        >
           <RotateCcw size={15} />
           Reset
         </button>
@@ -263,7 +328,7 @@ function Playground() {
           >
             <Artwork />
             <b className="grow">Afterglow</b>
-            <Wave />
+            <Wave active={wave} />
           </motion.div>
         </div>
         <div className="settings">
@@ -302,6 +367,15 @@ function Playground() {
               </label>
             );
           })}
+          <label>
+            Animate waveform
+            <input
+              role="switch"
+              type="checkbox"
+              checked={wave}
+              onChange={(e) => setWave(e.target.checked)}
+            />
+          </label>
           <label>
             Colour
             <input
@@ -391,16 +465,31 @@ function Marketplace() {
   );
 }
 export default function Page() {
+  useEffects();
   const [menu, show] = useState(false),
     [launch, start] = useState(0),
     [info, read] = useState("");
+  useEffect(() => {
+    if (menu) document.querySelector<HTMLElement>("nav a")?.focus();
+  }, [menu]);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (info) dialog.current?.showModal();
   }, [info]);
   return (
     <MotionConfig reducedMotion="user">
-      <header>
+      <header
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            show(false);
+            e.currentTarget.querySelector("button")?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+            show(false);
+        }}
+      >
         <div className="bar">
           <Brand />
           <nav className={menu ? "visibleNav" : ""} onClick={() => show(false)}>
@@ -545,7 +634,7 @@ export default function Page() {
           <a href="https://github.com/zyambopeter">Creator ↗</a>
         </div>
       </footer>
-      <dialog ref={dialog} onClose={() => read("")}>
+      <dialog aria-label={info} ref={dialog} onClose={() => read("")}>
         <button aria-label="Close" onClick={() => dialog.current?.close()}>
           <X />
         </button>
