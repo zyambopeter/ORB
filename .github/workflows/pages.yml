@@ -5,24 +5,19 @@ permissions:
 concurrency: orb-pages
 jobs:
   package:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
-      - run: npm run tauri -- build --bundles nsis --ci
-      - name: Stage Windows download and checksum
-        shell: pwsh
+          cache-dependency-path: website/package-lock.json
+      - name: Verify the separately built Windows release
+        working-directory: website
         run: |
-          $files = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*setup.exe)
-          if ($files.Count -ne 1) { throw "Expected one Windows installer" }
-          $name = "ORB-0.1.0-x64-Setup.exe"
-          Copy-Item $files[0].FullName "website/public/$name"
-          $digest = (Get-FileHash "website/public/$name" -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$digest  $name" | Set-Content website/public/ORB-0.1.0.sha256 -Encoding ascii
+          (cd deploy && sha256sum --check ../ORB-0.1.0.sha256)
+          cp deploy/ORB-0.1.0-x64-Setup.exe ORB-0.1.0.sha256 public/
       - run: npm ci
         working-directory: website
       - run: npm run build
