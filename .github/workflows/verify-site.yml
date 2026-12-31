@@ -14,6 +14,14 @@ jobs:
       SITE_URL: https://orb-olive-five.vercel.app/
     steps:
       - uses: actions/checkout@v4
+      - name: Report release routing for both Vercel projects
+        run: |
+          for site in "$SITE_URL" https://orb-zf9t.vercel.app/; do
+            status=$(curl --max-time 12 -sS -D /tmp/headers -o /tmp/page -w '%{http_code}' "$site") || continue
+            error=$(grep -i '^x-vercel-error:' /tmp/headers | tr -cd 'A-Z_' || true)
+            chunk=$(grep -oE 'page-[a-f0-9]+.js' /tmp/page | head -1 || true)
+            echo "::notice::Site $site HTTP $status $error $chunk"
+          done
       - name: Wait for the published Next.js bundle
         run: |
           bundle=$(grep -oE '/_next/static/chunks/app/page-[a-f0-9]+.js' website/deploy/index.html | head -1)
