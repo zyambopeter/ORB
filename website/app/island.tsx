@@ -96,21 +96,47 @@ export function Wallpaper({
   wall: number;
   eager?: boolean;
 }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const nearby = useInView(frame, {
+    once: true,
+    margin: "360px 0px",
+    initial: eager,
+  });
   const [loaded, setLoaded] = useState(eager);
+  const image = wall === 4 ? "launch" : "alpine";
   return (
-    <div className={"wall wall" + wall}>
-      {wall !== 3 && (
-        <img
-          alt=""
-          loading={eager ? "eager" : "lazy"}
-          decoding="async"
-          src={base + (wall === 4 ? "/launch.webp" : "/alpine.webp")}
-          ref={(image) => {
-            if (image?.complete && image.naturalWidth) setLoaded(true);
-          }}
-          onLoad={() => setLoaded(true)}
-          className={loaded ? "ready" : ""}
-        />
+    <div ref={frame} className={"wall wall" + wall}>
+      {wall !== 3 && (eager || nearby) && (
+        <picture>
+          <source
+            type="image/avif"
+            srcSet={[640, 960, 1280, 1672]
+              .map(
+                (w) =>
+                  base + "/wallpapers/" + image + "-" + w + ".avif " + w + "w",
+              )
+              .join(", ")}
+            sizes={
+              eager
+                ? "(max-width: 800px) 95vw, (max-width: 1333px) 90vw, 1200px"
+                : "auto, (max-width: 800px) 94vw, 620px"
+            }
+          />
+          <img
+            alt=""
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            width={1672}
+            height={941}
+            fetchPriority={eager ? "high" : "low"}
+            src={base + "/" + image + ".webp"}
+            ref={(image) => {
+              if (image?.complete && image.naturalWidth) setLoaded(true);
+            }}
+            onLoad={() => setLoaded(true)}
+            className={loaded ? "ready" : ""}
+          />
+        </picture>
       )}
     </div>
   );
@@ -316,13 +342,13 @@ export function Demo({
             ref={toggle}
             className="summary"
             aria-expanded={open}
-            aria-label={open ? "Collapse island" : "Expand island"}
+            title={open ? "Collapse island" : "Expand island"}
             onClick={() => setOpen(!open)}
           >
             {tab === 0 ? (
               <Artwork />
             ) : (
-              <img alt="" width="30" src={base + "/orb.svg"} />
+              <img alt="" width="30" height="30" src={base + "/orb.svg"} />
             )}
             <span className="grow text-left">
               <b>{tab === 0 ? songs[song] : tabs[tab]}</b>
@@ -597,7 +623,7 @@ export function Demo({
           <span className="browser" />
           <Mail fill="#248dfa" />
           <MessageCircle fill="#9146df" />
-          <img width="24" alt="" src={base + "/orb.svg"} />
+          <img width="24" height="24" alt="" src={base + "/orb.svg"} />
           <aside>
             <Wifi />
             <Volume2 />

@@ -14,20 +14,19 @@ export function useEffects() {
       },
       { rootMargin: "0px 0px 32px" },
     );
-    document
-      .querySelectorAll<HTMLElement>(
-        ".feature-explorer > *, .section > *, #download > *, .plans article, .market article, footer > *",
-      )
-      .forEach((el) => {
-        el.style.setProperty(
-          "--delay",
-          75 * (Array.from(el.parentElement!.children).indexOf(el) % 5) + "ms",
-        );
-        if (el.getBoundingClientRect().top > innerHeight) {
-          el.classList.add("waiting");
-          reveal.observe(el);
-        }
-      });
+    // Measure once before writing styles so every reveal doesn't force a layout.
+    const items = document.querySelectorAll<HTMLElement>(
+      ".feature-explorer > *, .section > *, #download > *, .plans article, .market article, footer > *",
+    );
+    const below = Array.from(items).filter(
+      (el) => el.getBoundingClientRect().top > innerHeight,
+    );
+    for (const el of below) {
+      const position = Array.from(el.parentElement!.children).indexOf(el);
+      el.style.setProperty("--delay", 75 * (position % 5) + "ms");
+      el.classList.add("waiting");
+      reveal.observe(el);
+    }
     const controller = new AbortController();
     const { signal } = controller;
     const visibility = new IntersectionObserver((entries) => {

@@ -31,7 +31,8 @@ export function Revenue({ amount }: { amount: number }) {
     return () => animation.stop();
   }, [amount, visible, reduced]);
   return (
-    <strong aria-label={dollars.format(amount)}>
+    <strong>
+      <span className="sr-only">{dollars.format(amount)}</span>
       <span aria-hidden ref={label}>
         {dollars.format(amount)}
       </span>

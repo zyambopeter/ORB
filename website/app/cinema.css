@@ -273,3 +273,8 @@ dialog.cinema:has(.tour-player[data-wide="true"]:not(:fullscreen)) {
   max-height: 100dvh;
   border-radius: 0;
 }
+.tour-loading {
+  min-height: min(480px, 75dvh);
+  display: grid;
+  place-items: center;
+}

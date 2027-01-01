@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source(".");
 :root {
   color-scheme: dark;
   scroll-behavior: smooth;
@@ -477,7 +477,8 @@ dialog p {
   max-width: 600px;
   text-wrap: pretty;
 }
-h2 {
+h2,
+.failure h1 {
   font-size: clamp(38px, 5vw, 74px);
   margin: 20px 0 26px;
 }
@@ -1086,9 +1087,23 @@ dialog button {
     gap: 7px;
   }
 }
-.tabs button { flex: 1; display: grid; place-items: center; padding-inline: 0; }
-.failure { min-height: 95vh; display: grid; place-content: center; text-align: center; gap: 24px; padding: 24px; }
-.failure .cta { justify-self: center; }
+.tabs button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding-inline: 0;
+}
+.failure {
+  min-height: 95vh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 24px;
+  padding: 24px;
+}
+.failure .cta {
+  justify-self: center;
+}
 
 /* Light surfaces around the dark desktop UI */
 :root {
@@ -1658,4 +1673,13 @@ dialog::backdrop {
   .showcase {
     padding: 8px 0;
   }
+}
+.failure h1 {
+  color: inherit;
+  font-weight: 570;
+  line-height: 1.06;
+  letter-spacing: -0.068em;
+}
+.wall picture {
+  display: contents;
 }

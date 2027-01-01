@@ -1,8 +1,6 @@
 "use client";
 import { Notch } from "./notch";
 import { Showcase } from "./cinema";
-import { Features } from "./features";
-import { AppExplorer } from "./apps";
 import { useEffects } from "./effects";
 import { useRef, useState, useEffect } from "react";
 import {
@@ -35,6 +33,8 @@ import {
   modes,
   walls,
 } from "./island";
+import { Features } from "./features";
+import { AppExplorer } from "./apps";
 const repo = "https://github.com/zyambopeter/ORB";
 const installer = process.env.NEXT_PUBLIC_INSTALLER;
 const services = [
@@ -466,50 +466,110 @@ function Marketplace() {
     </section>
   );
 }
+function Hero() {
+  const [launch, start] = useState(0);
+  return (
+    <section className="hero">
+      <div className="headline">
+        <h1>
+          <span className="first-line">Everything.</span>{" "}
+          <span>One Island.</span>
+        </h1>
+        <p>Your music, AI, productivity and business. Always one hover away.</p>
+        <div className="actions">
+          <Download />
+          <button
+            className="cta"
+            onClick={() => {
+              start((x) => x + 1);
+              document
+                .querySelector("#demo")
+                ?.scrollIntoView({ block: "center" });
+            }}
+          >
+            <CirclePlay size={18} />
+            Try Live Demo
+          </button>
+        </div>
+        <small>
+          Targeting Windows 10 &amp; 11 · Compatibility testing pending
+        </small>
+      </div>
+      <Showcase launch={launch} />
+      <p className="caption">
+        Interactive preview · Hover to open · Scroll over the island to switch
+        tools
+      </p>
+    </section>
+  );
+}
+
+function Footer() {
+  const [info, read] = useState("");
+  const dialog = useRef<HTMLDialogElement>(null);
+  return (
+    <>
+      <footer>
+        <Brand />
+        <div>
+          {Object.keys(terms).map((n) => (
+            <button
+              key={n}
+              onClick={() => {
+                read(n);
+                dialog.current?.showModal();
+              }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+        <div>
+          <a href={repo + "/issues"}>Support</a>
+          <a href={repo + "#readme"}>Documentation</a>
+          <a href={repo + "/commits/main"}>Changelog</a>
+        </div>
+        <div>
+          <a href={repo}>
+            GitHub <span className="outbound">↗</span>
+          </a>
+          <a href="https://github.com/zyambopeter">Creator ↗</a>
+        </div>
+      </footer>
+      <dialog aria-label={info} ref={dialog}>
+        <button aria-label="Close" onClick={() => dialog.current?.close()}>
+          <X />
+        </button>
+        <h3>{info}</h3>
+        <p>{terms[info]}</p>
+      </dialog>
+    </>
+  );
+}
+
 export default function Page() {
   useEffects();
-  const [launch, start] = useState(0),
-    [info, read] = useState("");
-  const dialog = useRef<HTMLDialogElement>(null);
-
   return (
     <MotionConfig reducedMotion="user">
       <Notch />
       <main id="top">
-        <section className="hero">
-          <div className="headline">
-            <h1>
-              <span className="first-line">Everything.</span>{" "}
-              <span>One Island.</span>
-            </h1>
-            <p>
-              Your music, AI, productivity and business. Always one hover away.
-            </p>
-            <div className="actions">
-              <Download />
-              <button
-                className="cta"
-                onClick={() => {
-                  start((x) => x + 1);
-                  document
-                    .querySelector("#demo")
-                    ?.scrollIntoView({ block: "center" });
-                }}
-              >
-                <CirclePlay size={18} />
-                Try Live Demo
-              </button>
-            </div>
-            <small>
-              Targeting Windows 10 &amp; 11 · Compatibility testing pending
-            </small>
-          </div>
-          <Showcase launch={launch} />
-          <p className="caption">
-            Interactive preview · Hover to open · Scroll over the island to
-            switch tools
-          </p>
-        </section>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "SoftwareApplication",
+              name: "ORB",
+              url: "https://orb-zf9t.vercel.app/",
+              applicationCategory: "UtilitiesApplication",
+              operatingSystem: "Windows",
+              description:
+                "A floating Windows workspace for music, focus and everyday tools.",
+              image: "https://orb-zf9t.vercel.app/preview.jpg",
+            }),
+          }}
+        />
+        <Hero />
         <div id="features">
           <Features />
           <AppExplorer />
@@ -586,40 +646,7 @@ export default function Page() {
           )}
         </section>
       </main>
-      <footer>
-        <Brand />
-        <div>
-          {Object.keys(terms).map((n) => (
-            <button
-              key={n}
-              onClick={() => {
-                read(n);
-                dialog.current?.showModal();
-              }}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
-        <div>
-          <a href={repo + "/issues"}>Support</a>
-          <a href={repo + "#readme"}>Documentation</a>
-          <a href={repo + "/commits/main"}>Changelog</a>
-        </div>
-        <div>
-          <a href={repo}>
-            GitHub <span className="outbound">↗</span>
-          </a>
-          <a href="https://github.com/zyambopeter">Creator ↗</a>
-        </div>
-      </footer>
-      <dialog aria-label={info} ref={dialog}>
-        <button aria-label="Close" onClick={() => dialog.current?.close()}>
-          <X />
-        </button>
-        <h3>{info}</h3>
-        <p>{terms[info]}</p>
-      </dialog>
+      <Footer />
     </MotionConfig>
   );
 }

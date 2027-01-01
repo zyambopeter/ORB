@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.2",
-    "@fontsource-variable/inter": "^6.0.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

@@ -35,6 +35,7 @@
   animation: rise 0.68s var(--settle) backwards;
 }
 .headline h1 span {
+  animation-name: headline-rise;
   display: inline-block;
 }
 .headline h1 .first-line {
@@ -441,5 +442,11 @@ dialog[open] {
   }
   .taskbar > :not(aside):hover {
     scale: 1;
+  }
+}
+@keyframes headline-rise {
+  from {
+    opacity: 0.15;
+    translate: 0 16px;
   }
 }
