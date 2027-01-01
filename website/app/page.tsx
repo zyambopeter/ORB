@@ -33,7 +33,8 @@ import {
   modes,
   walls,
 } from "./island";
-import { Features } from "./features";
+import { Features, Activities } from "./features";
+import { Simulator } from "./simulator";
 import { AppExplorer } from "./apps";
 const repo = "https://github.com/zyambopeter/ORB";
 const installer = process.env.NEXT_PUBLIC_INSTALLER;
@@ -94,7 +95,7 @@ const faqs = [
   ],
   [
     "What can I try on this page?",
-    "Play original audio, set a focus timer, check off tasks, take notes, change clocks and send a test reminder. The demo resets on reload. Revenue, AI, developer and system examples are simulated.",
+    "Play original audio, set a focus timer, check off tasks, take notes, change clocks and send a test reminder. Daily utilities and plugin selections are saved in this browser. Revenue, AI, developer and system examples are simulated.",
   ],
   [
     "Does it work offline?",
@@ -113,7 +114,7 @@ const terms: Record<string, string> = {
   About:
     "ORB is a floating Windows workspace for music, focus and everyday tools. This site previews the early desktop build and future design concepts.",
   "Privacy Policy":
-    "The browser demo keeps notes and tasks in tab memory until reload. It never reads your system clipboard. Assets are served locally by the website host, which may log requests. Desktop notes and tasks use unencrypted local SQLite. Optional clipboard history stays in memory. Connected providers receive the relevant requests, including prompts you send. Windows Credential Manager holds service keys.",
+    "Daily Utilities saves notes, tasks, schedules and demo plugin selections in browser storage. The app tour shares those notes. The original live demo uses tab memory. Files stay on your device. It never reads your system clipboard. Assets are served locally by the website host, which may log requests. Desktop notes and tasks use unencrypted local SQLite. Optional clipboard history stays in memory. Connected providers receive the relevant requests, including prompts you send. Windows Credential Manager holds service keys.",
   Terms:
     "ORB is experimental software for evaluation. Its Windows compatibility has not been verified. Keep backups and avoid sensitive information in the preview. Third-party services have their own terms and fees. No paid access is offered here.",
   "Refund Policy":
@@ -571,8 +572,11 @@ export default function Page() {
         />
         <Hero />
         <div id="features">
-          <Features />
-          <AppExplorer />
+          <Simulator>
+            <Features />
+            <AppExplorer />
+            <Activities />
+          </Simulator>
           <Tour />
         </div>
         <Modes />

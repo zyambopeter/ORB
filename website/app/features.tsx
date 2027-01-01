@@ -1,376 +1,531 @@
-import { useRef, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import {
-  Wallet,
-  Bell,
-  ChartNoAxesCombined,
-  Bot,
-  Clock3,
-  Music2,
-  ListChecks,
-  Cpu,
-  Play,
-  Pause,
-  SkipForward,
-  Check,
+  lazy,
+  Suspense,
+  useState,
+  useRef,
+  useEffect,
+  CSSProperties,
+  ReactNode,
+} from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import {
+  ChevronLeft,
   ChevronRight,
+  Bell,
+  Minus,
+  LayoutGrid,
+  Expand,
+  Orbit,
+  Focus,
+  Plus,
 } from "lucide-react";
-import { base, Wallpaper, Wave, Artwork } from "./island";
-import { Revenue } from "./instruments";
-
-const features = [
-  [
-    "Revenue",
-    Wallet,
-    "Revenue at a glance.",
-    "Check Stripe sales after refunds without opening another tab. Switch between the last 7 and 30 days to see how sales are trending.",
-  ],
-  [
-    "Alerts",
-    Bell,
-    "Catch the moments that matter.",
-    "See reminders and deployment updates in the island. Dismiss each alert when you’re ready to get back to work.",
-  ],
-  [
-    "Analytics",
-    ChartNoAxesCombined,
-    "See who’s visiting.",
-    "Follow traffic from Plausible. Compare visitors and page views for the past week while you work.",
-  ],
-  [
-    "AI Agents",
-    Bot,
-    "Keep an eye on token usage.",
-    "Check local Claude Code and Codex session totals. Switch between agents to see how much of your daily token budget each used.",
-  ],
-  [
-    "Screen Time",
-    Clock3,
-    "See where your time goes.",
-    "Compare today’s app activity with yesterday’s. This preview shows how a screen time breakdown could look in ORB.",
-  ],
-  [
-    "Music",
-    Music2,
-    "Stay in the song.",
-    "Play, pause or skip a track without leaving your work. Try the original ORB Sessions tracks here.",
-  ],
-  [
-    "Productivity",
-    ListChecks,
-    "One task at a time.",
-    "Keep a short checklist close at hand. Tick off a task in the island as soon as you finish it.",
-  ],
-  [
-    "System Stats",
-    Cpu,
-    "Check your PC’s pulse.",
-    "See CPU and memory use, then switch to power and network stats without opening Task Manager.",
-  ],
-] as const;
-
-function Tracks() {
-  const audio = useRef<HTMLAudioElement>(null);
-  const [track, setTrack] = useState(0);
-  const [playing, play] = useState(false);
-  const [error, failed] = useState(false);
-  function start(next = track) {
-    const el = audio.current!;
-    failed(false);
-    if (!el.hasAttribute("src") || next !== track) {
-      el.src = base + "/" + next + ".mp3";
-      setTrack(next);
-    }
-    el.play().catch((e) => {
-      if (e.name !== "AbortError") failed(true);
-    });
-  }
+import { Wallpaper, Wave } from "./island";
+import {
+  Full,
+  activities,
+  categories,
+  useLab,
+  useQueue,
+  modes,
+} from "./simulator";
+const Widgets = lazy(() => import("./widgets"));
+type State =
+  "Collapsed" | "Hover" | "Expanded" | "Notification" | "Dashboard" | "Focus";
+const tones = [
+  "#8ef1cb",
+  "#94caff",
+  "#ffbb74",
+  "#b1a1ff",
+  "#ff91ae",
+  "#8ecaff",
+  "#ffdb81",
+  "#dce1ef",
+  "#91dfef",
+  "#e4aeff",
+  "#80ebaf",
+  "#bdb6ff",
+];
+function Shell({
+  state,
+  children,
+  small = false,
+  custom = false,
+}: {
+  state: State;
+  children: ReactNode;
+  small?: boolean;
+  custom?: boolean;
+}) {
+  const { style: s, mode } = useLab();
+  const studio = custom && mode === 7;
+  const [width, height, radius] =
+    state === "Collapsed"
+      ? [166, 46, 26]
+      : state === "Hover"
+        ? [295, 64, 32]
+        : state === "Notification"
+          ? [400, 80, 37]
+          : state === "Focus"
+            ? [240, 64, 32]
+            : state === "Dashboard"
+              ? [780, 406, 40]
+              : small
+                ? [370, 134, 34]
+                : custom && !studio
+                  ? [
+                      [516, 305, 38],
+                      [580, 320, 20],
+                      [430, 290, 32],
+                      [550, 300, 16],
+                      [470, 300, 60],
+                      [380, 280, 44],
+                      [318, 260, 40],
+                    ][mode]
+                  : [
+                      s.width,
+                      s.height,
+                      s.shape === "Capsule"
+                        ? 90
+                        : s.shape === "Square"
+                          ? 10
+                          : s.radius,
+                    ];
   return (
-    <>
-      <audio
-        ref={audio}
-        preload="none"
-        onPlay={() => play(true)}
-        onPause={() => play(false)}
-        onEnded={() => start((track + 1) % 3)}
-      />
-      <div className="feature-track">
-        <Artwork />
-        <div>
-          <b>{["Afterglow", "Still Water", "First Light"][track]}</b>
-          <small>{error ? "Playback unavailable" : "ORB Sessions"}</small>
-        </div>
-        <Wave active={playing} />
-      </div>
-      <div className="feature-row">
-        <button onClick={() => (playing ? audio.current?.pause() : start())}>
-          {playing ? <Pause /> : <Play />}
-          {playing ? "Pause" : "Play"}
-        </button>
-        <button onClick={() => start((track + 1) % 3)}>
-          Skip
-          <SkipForward />
-        </button>
-      </div>
-    </>
+    <div
+      className="orb-shell"
+      data-state={state}
+      style={
+        {
+          width,
+          height,
+          borderRadius: radius,
+          backgroundColor: "rgba(4,5,7," + s.opacity / 100 + ")",
+          backdropFilter: s.glass ? "blur(18px)" : undefined,
+          "--pace": 48 / s.speed + "s",
+        } as CSSProperties
+      }
+    >
+      {children}
+    </div>
   );
 }
-
-function Widget({ index }: { index: number }) {
-  const [alt, toggle] = useState(false);
-  const [count, setCount] = useState(0);
-  const [tasks, setTasks] = useState([true, false, false]);
-  if (index === 5) return <Tracks />;
-  if (index === 6)
-    return (
-      <>
-        {[
-          "Review launch notes",
-          "Update the changelog",
-          "Share the preview",
-        ].map((task, i) => (
-          <button
-            key={task}
-            className="task-line"
-            role="checkbox"
-            aria-checked={tasks[i]}
-            onClick={() => setTasks(tasks.map((x, j) => (i === j ? !x : x)))}
-          >
-            <span>{tasks[i] && <Check />}</span>
-            {task}
-          </button>
-        ))}
-      </>
-    );
-  if (index === 1) {
-    const alerts = [
-      ["Calendar", "Stand-up in 5 minutes"],
-      ["Vercel", "Production deployment ready"],
-      ["Focus", "Time for a break"],
-    ];
-    const current = alerts[count];
-    return (
-      <>
-        <div className="feature-message" role="status">
-          <small>{current?.[0] ?? "Inbox"}</small>
-          {current?.[1] ?? "All caught up"}
-        </div>
-        <div className="feature-row">
-          <small>{alerts.length - count} remaining</small>
-          <button onClick={() => setCount(current ? count + 1 : 0)}>
-            {current ? "Dismiss" : "Replay alerts"}
-            <ChevronRight />
-          </button>
-        </div>
-      </>
-    );
-  }
-  const options = [
-    ["30 days", "7 days"],
-    [],
-    ["Visitors", "Page views"],
-    ["Claude Code", "Codex"],
-    ["Today", "Yesterday"],
-    [],
-    [],
-    ["Resources", "Connection"],
-  ][index];
-  const meters =
-    index === 3
-      ? [
-          [
-            alt ? "28k tokens" : "42k tokens",
-            alt ? "28%" : "42%",
-            alt ? 28 : 42,
-          ],
-        ]
-      : index === 4
-        ? [
-            ["VS Code", alt ? "1h 15m" : "2h 10m", alt ? 31 : 54],
-            ["Browser", alt ? "1h 50m" : "48m", alt ? 46 : 20],
-          ]
-        : alt
-          ? [
-              ["Battery", "75%", 75],
-              ["Download", "42 Mbps", 42],
-            ]
-          : [
-              ["CPU", "18%", 18],
-              ["Memory", "6.7 / 16 GB", 42],
-            ];
+function Banner({ message, count }: { message: string; count: number }) {
   return (
-    <>
-      {index === 0 || index === 2 ? (
-        <div className="feature-chart stats">
-          <div>
-            <small>
-              {index === 0 ? "Stripe · Net sales" : "Plausible · 7 days"}
-            </small>
-            {index === 0 ? (
-              <Revenue amount={alt ? 1830 : 8420} />
-            ) : (
-              <strong>{alt ? "12,480" : "4,126"}</strong>
-            )}
-          </div>
-          <svg
-            width="142"
-            viewBox="0 0 140 66"
-            role="img"
-            aria-label={options[Number(alt)] + " trend"}
-          >
-            <defs>
-              <linearGradient id="feature-fill" x2="0" y2="1">
-                <stop stopColor="currentColor" stopOpacity=".36" />
-                <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            {(() => {
-              const d =
-                index === 0
-                  ? alt
-                    ? "M2 51 L24 34 47 42 70 28 93 31 116 12 138 7"
-                    : "M2 55 L10 48 19 51 31 38 39 40 51 29 63 36 78 23 88 26 99 14 112 21 125 15 138 5"
-                  : alt
-                    ? "M2 45 L24 20 47 38 70 15 93 34 116 6 138 18"
-                    : "M2 42 L24 30 47 37 70 18 93 27 116 16 138 9";
-              return (
-                <>
-                  <path d={d + " V66 H2 Z"} fill="url(#feature-fill)" />
-                  <path
-                    key={d}
-                    pathLength="1"
-                    d={d}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinejoin="round"
-                  />
-                </>
-              );
-            })()}
-          </svg>
-        </div>
-      ) : (
-        <div className="feature-meters">
-          {meters.map(([label, value, percent], i) => (
-            <div key={i}>
-              <div>
-                {label}
-                <b>{value}</b>
-              </div>
-              <span>
-                <i style={{ width: percent + "%" }} />
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="feature-row">
-        {options.map((label, i) => (
-          <button
-            key={label}
-            aria-pressed={alt === !!i}
-            onClick={() => toggle(!!i)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-    </>
+    <div role="status" className="orb-banner">
+      <Bell size={18} />
+      <b>{message}</b>
+      {count > 1 && <small>+{count - 1}</small>}
+      <i />
+    </div>
   );
 }
-
 export function Features() {
-  const [index, select] = useState(0);
-  const list = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const [name, Icon, title, body] = features[index];
+  const m = useLab();
+  const [index, select] = useState(0),
+    [state, set] = useState<State>("Expanded");
+  const [hover, peek] = useState(false);
+  const list = useRef<HTMLDivElement>(null),
+    rail = useRef<HTMLDivElement>(null);
+  const near = useInView(rail, { once: true, margin: "400px 0px" }),
+    reduced = useReducedMotion();
+  const manual = useRef(false);
+  const [name, Icon, description] = categories[index];
+  const effective = hover && state === "Collapsed" ? "Hover" : state;
   function choose(i: number) {
-    select(i);
-    const el = list.current!.children[i] as HTMLButtonElement;
-    el.focus({ preventScroll: true });
-    const row = list.current!;
+    manual.current = true;
+    select((i + 12) % 12);
+    set("Expanded");
+    peek(false);
+  }
+  useEffect(() => {
+    const row = list.current!,
+      el = row.children[index] as HTMLElement;
     row.scrollTo({
       left: el.offsetLeft - (row.clientWidth - el.clientWidth) / 2,
       behavior: reduced ? "instant" : "smooth",
     });
-  }
-  const entrance = {
-    initial: reduced ? false : { opacity: 0, y: 9 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: reduced ? 0 : 0.32 },
-  };
+  }, [index, reduced]);
+  useEffect(() => {
+    if (reduced || !near) return;
+    const node = rail.current!;
+    const update = () => {
+      if (
+        !matchMedia("(min-width: 900px) and (min-height: 820px)").matches ||
+        document.fullscreenElement
+      )
+        return;
+      const { top, bottom } = node.getBoundingClientRect();
+      if (bottom < 0 || top > innerHeight) {
+        manual.current = false;
+        return;
+      }
+      const travel = node.offsetHeight - node.children[0].clientHeight;
+      if (manual.current || travel <= 0) return;
+      const progress = Math.min(1, Math.max(0, (76 - top) / travel));
+      select(Math.round(progress * 11));
+      node.style.setProperty("--drift", progress * 28 - 14 + "px");
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [near, reduced]);
+  const accent = index === 11 && m.mode !== 7 ? tones[m.mode] : m.style.accent;
   return (
     <section className="feature-explorer" aria-labelledby="feature-title">
-      <div className="feature-kicker">WHAT ORB DOES</div>
+      <div className="feature-kicker">EXPLORE ORB</div>
       <h2 id="feature-title">
-        Less switching.
-        <br />
-        More doing.
+        One island. <span>Endless possibilities.</span>
       </h2>
-      <div
-        className="feature-tabs"
-        role="tablist"
-        aria-label="Explore ORB features"
-        ref={list}
-        onKeyDown={(e) => {
-          const n = features.length;
-          const dest: Record<string, number> = {
-            ArrowLeft: (index + n - 1) % n,
-            ArrowRight: (index + 1) % n,
-            Home: 0,
-            End: n - 1,
-          };
-          if (Object.hasOwn(dest, e.key)) {
-            e.preventDefault();
-            choose(dest[e.key]);
-          }
-        }}
-      >
-        {features.map(([label, Symbol], i) => (
-          <button
-            id={"feature-tab-" + i}
-            role="tab"
-            aria-controls="feature-panel"
-            aria-selected={index === i}
-            tabIndex={index === i ? 0 : -1}
-            key={label}
-            onClick={() => choose(i)}
+      <p>Discover everything ORB brings to your desktop.</p>
+      <div ref={rail} className="orb-rail">
+        <div
+          className="orb-stage"
+          data-preview=""
+          onPointerDownCapture={() => (manual.current = true)}
+          onFocusCapture={() => (manual.current = true)}
+        >
+          <div
+            className="feature-tabs"
+            role="tablist"
+            aria-label="Explore ORB features"
+            ref={list}
+            onKeyDown={(e) => {
+              const dest: Record<string, number> = {
+                ArrowLeft: (index + 11) % 12,
+                ArrowRight: (index + 1) % 12,
+                Home: 0,
+                End: 11,
+              };
+              if (Object.hasOwn(dest, e.key)) {
+                e.preventDefault();
+                choose(dest[e.key]);
+                (list.current!.children[dest[e.key]] as HTMLElement).focus({
+                  preventScroll: true,
+                });
+              }
+            }}
           >
-            {index === i && (
-              <motion.span
-                layoutId="feature-highlight"
-                transition={{ type: "spring", stiffness: 420, damping: 36 }}
-              />
+            {categories.map(([title, Glyph], i) => (
+              <button
+                role="tab"
+                id={"feature-tab-" + i}
+                aria-selected={index === i}
+                aria-controls="feature-panel"
+                tabIndex={index === i ? 0 : -1}
+                key={title}
+                onClick={() => choose(i)}
+              >
+                {index === i && (
+                  <motion.span
+                    layoutId="feature-highlight"
+                    transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                  />
+                )}
+                <Glyph size={16} />
+                {title}
+              </button>
+            ))}
+          </div>
+          <div
+            className="orb-screen feature-scene"
+            id="feature-panel"
+            role="tabpanel"
+            aria-labelledby={"feature-tab-" + index}
+            style={
+              { "--tone": accent, "--lum": m.brightness + "%" } as CSSProperties
+            }
+          >
+            <Wallpaper wall={m.wall} />
+            {index === 8 && (
+              <div className="orb-windows" aria-hidden="true">
+                <div>
+                  <b>● ● ● Workspace</b>
+                  <hr />
+                  <p>
+                    Documents
+                    <br />
+                    Downloads
+                    <br />
+                    Projects
+                  </p>
+                </div>
+                <div>
+                  <b>● ● ● Terminal</b>
+                  <hr />
+                  <code>
+                    ~/orb $ npm run build
+                    <br />✓ Compiled
+                  </code>
+                </div>
+              </div>
             )}
-            <Symbol size={16} />
-            {label}
+            <div className="orb-bar">
+              <span>
+                <Orbit size={16} /> ORB <em> / Windows simulator</em>
+              </span>
+              <button
+                aria-label={
+                  state === "Dashboard" ? "Restore island" : "Expand dashboard"
+                }
+                onClick={() =>
+                  set(state === "Dashboard" ? "Expanded" : "Dashboard")
+                }
+              >
+                <Expand size={16} />
+              </button>
+              <Full label="showcase" />
+            </div>
+            <div
+              className="orb-position"
+              style={{
+                justifyContent:
+                  m.style.position === 50
+                    ? "center"
+                    : m.style.position === 0
+                      ? "start"
+                      : "end",
+              }}
+            >
+              <Shell state={effective} custom={index === 11}>
+                {effective === "Collapsed" ||
+                effective === "Hover" ||
+                effective === "Focus" ? (
+                  <button
+                    className="orb-compact"
+                    onPointerLeave={() => peek(false)}
+                    onPointerEnter={(e) =>
+                      e.pointerType === "mouse" && peek(true)
+                    }
+                    onClick={() => {
+                      set("Expanded");
+                      peek(false);
+                    }}
+                  >
+                    <Icon size={18} />
+                    {effective === "Hover"
+                      ? name
+                      : effective === "Focus"
+                        ? "Focus · " + Math.ceil(m.seconds / 60) + " min"
+                        : "ORB"}
+                    <Wave active={m.playing} />
+                  </button>
+                ) : (
+                  <>
+                    <div className="orb-head">
+                      {m.playing && index !== 4 && (
+                        <button
+                          aria-label="Pause background music"
+                          onClick={m.toggle}
+                        >
+                          <Wave active />
+                        </button>
+                      )}
+                      <Icon size={17} />
+                      <b>{index === 11 ? modes[m.mode] : name}</b>
+                      <button
+                        aria-label="Focus view"
+                        onClick={() => set("Focus")}
+                      >
+                        <Focus size={16} />
+                      </button>
+                      <button
+                        aria-label="Collapse island"
+                        onClick={() => set("Collapsed")}
+                      >
+                        <Minus size={17} />
+                      </button>
+                    </div>
+                    <div className="orb-body" key={index + "-" + state}>
+                      {state === "Dashboard" && (
+                        <div className="orb-grid">
+                          {categories.map(([label, Glyph], i) => (
+                            <button key={label} onClick={() => choose(i)}>
+                              <Glyph size={16} />
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {near && (
+                        <Suspense fallback={<small>Opening workspace…</small>}>
+                          <Widgets index={index} choose={choose} />
+                        </Suspense>
+                      )}
+                    </div>
+                  </>
+                )}
+              </Shell>
+            </div>
+            {m.queue.length > 0 && (
+              <div className="orb-toast">
+                <Banner
+                  key={m.serial}
+                  message={m.queue[0]}
+                  count={m.queue.length}
+                />
+              </div>
+            )}
+            <div className="orb-dock" aria-label="Feature dock" role="group">
+              {categories.map(([label, Glyph], i) => (
+                <button
+                  key={label}
+                  title={label}
+                  aria-label={"Show " + label}
+                  aria-pressed={i === index}
+                  onClick={() => choose(i)}
+                  style={{ color: tones[i] }}
+                >
+                  <Glyph size={20} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="orb-caption">
+            <button
+              aria-label="Previous feature"
+              onClick={() => choose(index - 1)}
+            >
+              <ChevronLeft />
+            </button>
+            <div key={name}>
+              <h3>
+                <small>{String(index + 1).padStart(2, "0")} / 12</small>
+                {name}
+              </h3>
+              <p>{description}</p>
+            </div>
+            <button aria-label="Next feature" onClick={() => choose(index + 1)}>
+              <ChevronRight />
+            </button>
+          </div>
+          <small>
+            Browser simulation · Sample data only. Windows controls and
+            integrations are previews.
+          </small>
+        </div>
+      </div>
+    </section>
+  );
+}
+export function Activities() {
+  const { queue, send, serial } = useQueue();
+  const [state, set] = useState<State>("Collapsed");
+  const { wall, playing, toggle, track } = useLab();
+  const active = queue.length ? "Notification" : state;
+  return (
+    <section className="section activity-lab">
+      <span className="eyebrow">NOTIFICATION PLAYGROUND</span>
+      <h2>Try an activity.</h2>
+      <p>
+        Sample events play for five seconds each. Add a few to build a queue.
+      </p>
+      <div className="orb-sky feature-scene">
+        <Wallpaper wall={wall} />
+        <div className="orb-bubbles">
+          <button aria-label="Quick focus" onClick={() => set("Focus")}>
+            <Focus size={17} />
+          </button>
+          <Shell small state={active}>
+            {active === "Notification" ? (
+              <Banner key={serial} message={queue[0]} count={queue.length} />
+            ) : active === "Expanded" || active === "Dashboard" ? (
+              <div className="orb-body">
+                <div className="orb-line">
+                  <b>ORB Sessions · 0{track + 1}</b>
+                  <Wave active={playing} />
+                  <button onClick={toggle}>
+                    {playing ? "Pause track" : "Play track"}
+                  </button>
+                  <button
+                    aria-label="Minimise activity"
+                    onClick={() => set("Collapsed")}
+                  >
+                    <Minus size={16} />
+                  </button>
+                </div>
+                {active === "Dashboard" ? (
+                  <div className="orb-grid">
+                    {activities.map((a) => (
+                      <button
+                        key={a}
+                        onClick={() => {
+                          set("Collapsed");
+                          send(a);
+                        }}
+                      >
+                        {a}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <button onClick={() => set("Dashboard")}>
+                    <LayoutGrid size={16} />
+                    Command centre
+                  </button>
+                )}
+              </div>
+            ) : (
+              <button
+                className="orb-compact"
+                onMouseEnter={() => state === "Collapsed" && set("Hover")}
+                onMouseLeave={() => state === "Hover" && set("Collapsed")}
+                onClick={() => set("Expanded")}
+              >
+                <Orbit size={18} />
+                {active === "Hover"
+                  ? "ORB Sessions"
+                  : active === "Focus"
+                    ? "Deep focus"
+                    : "ORB"}
+                <Wave active={playing} />
+              </button>
+            )}
+          </Shell>
+          <button aria-label="Open activities" onClick={() => set("Dashboard")}>
+            <Plus size={18} />
+          </button>
+        </div>
+      </div>
+      <div className="orb-states">
+        {(
+          [
+            "Collapsed",
+            "Hover",
+            "Expanded",
+            "Notification",
+            "Dashboard",
+            "Focus",
+          ] as State[]
+        ).map((s) => (
+          <button
+            key={s}
+            aria-label={s + " state"}
+            aria-pressed={active === s}
+            onClick={() => {
+              if (s === "Notification") {
+                send(activities[0]);
+                set("Collapsed");
+              } else set(s);
+            }}
+          >
+            {s}
           </button>
         ))}
       </div>
-      <div
-        className="feature-panel"
-        role="tabpanel"
-        id="feature-panel"
-        aria-labelledby={"feature-tab-" + index}
-      >
-        <motion.div className="feature-copy" key={name} {...entrance}>
-          <h3>{title}</h3>
-          <p>{body}</p>
-        </motion.div>
-        <div className="feature-scene">
-          <Wallpaper wall={0} />
-          <div className="feature-island">
-            <motion.div key={index} {...entrance}>
-              <div className="feature-bar">
-                <Icon size={17} />
-                {name}
-                <small>{index === 5 ? "Preview" : "Sample data"}</small>
-              </div>
-              <Widget index={index} />
-            </motion.div>
-          </div>
-        </div>
+      <div className="orb-events">
+        {activities.map((a, i) => (
+          <button
+            key={a}
+            onClick={() => {
+              set("Collapsed");
+              send(a);
+            }}
+          >
+            <span>{String(i + 1).padStart(2, "0")}</span>
+            {a}
+            <Plus size={15} />
+          </button>
+        ))}
       </div>
     </section>
   );

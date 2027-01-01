@@ -1,3 +1,4 @@
+import { Full, useLab } from "./simulator";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
@@ -191,7 +192,7 @@ function Player() {
     </>
   );
 }
-function Pad() {
+export function Pad() {
   const [display, set] = useState("0");
   const [pending, store] = useState<{ a: number; op: string }>();
   const [fresh, reset] = useState(true);
@@ -235,7 +236,7 @@ function Pad() {
     </div>
   );
 }
-const snippets = [
+export const snippets = [
   "Review the launch notes",
   "Team sync at 10:30",
   "https://orb-zf9t.vercel.app",
@@ -340,7 +341,7 @@ function Preview({
             onChange={(e) => write(e.target.value)}
             placeholder="Write a note…"
           />
-          <small>{note.length} / 500 · Kept until refresh</small>
+          <small>{note.length} / 500 · Shared with Daily Utilities</small>
         </>
       );
     case 4:
@@ -460,8 +461,22 @@ export function AppExplorer() {
   const [auto, setAuto] = useState<boolean | null>(null);
   const [index, select] = useState(0);
   const [all, show] = useState(false);
-  const [wall, setWall] = useState(0);
-  const [note, write] = useState("");
+  const { wall, setWall, data, save } = useLab();
+  const note = data.note,
+    write = (note: string) => save({ ...data, note });
+  const [query, search] = useState(""),
+    [version, reset] = useState(0);
+  const swipe = useRef([0, 0]);
+  const dock = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = dock.current;
+    if (!row) return;
+    const el = row.children[index] as HTMLElement;
+    row.scrollTo({
+      left: el.offsetLeft - row.clientWidth / 2 + el.offsetWidth / 2,
+      behavior: reduced ? "instant" : "smooth",
+    });
+  }, [index, reduced]);
   const [seconds, setSeconds] = useState(300);
   const [end, run] = useState(0);
   const [hidden, hide] = useState(false);
@@ -494,6 +509,7 @@ export function AppExplorer() {
     select((i + apps.length) % apps.length);
     setAuto(false);
     show(false);
+    search("");
   }
   const [name, Icon, description, color] = apps[index];
   const pause = () => setAuto(false);
@@ -503,116 +519,202 @@ export function AppExplorer() {
       id="apps"
       aria-labelledby="apps-title"
     >
-      <h2 id="apps-title">Explore Every App</h2>
-      <div ref={ref} className="app-desktop">
-        <Wallpaper wall={wall} />
-        <div
-          className="app-dashboard"
-          style={{
-            outlineColor: all
-              ? undefined
-              : "color-mix(in srgb," + color + " 32%, #303034)",
-          }}
-          onPointerDownCapture={pause}
-          onFocusCapture={pause}
-        >
-          {all ? (
-            <div className="app-grid">
-              {apps.map(([label, Glyph, , tone], i) => (
-                <button key={label} onClick={() => choose(i)}>
-                  <Glyph color={tone} />
-                  {label}
-                </button>
-              ))}
-            </div>
-          ) : (
-            <>
-              <div className="app-top">
-                <Icon color={color} size={19} />
-                {name}
-                <small>
-                  {[1, 4, 5, 6, 7, 9, 10].includes(index)
-                    ? "Sample data"
-                    : "Interactive preview"}
-                </small>
-              </div>
-              <motion.div
-                className="app-body"
-                key={index}
-                initial={reduced ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.23 }}
-              >
-                <Preview
-                  {...{ index, wall, setWall, note, write, seconds }}
-                  running={!!end}
-                  restart={() => {
-                    run(0);
-                    setSeconds(300);
+      <h2 id="apps-title">
+        Every tool.
+        <br />
+        One place.
+      </h2>
+      <div
+        data-preview=""
+        className="app-view"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if ((e.target as HTMLElement).closest("input,textarea,select"))
+            return;
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            choose(index + (e.key === "ArrowRight" ? 1 : -1));
+          }
+        }}
+        onMouseEnter={pause}
+        onFocusCapture={(e) => {
+          if (!(e.target as HTMLElement).closest("[data-play]")) pause();
+        }}
+        onTouchStart={(e) => {
+          if (!(e.target as HTMLElement).closest("[data-play]")) pause();
+          swipe.current = [e.touches[0].clientX, e.touches[0].clientY];
+        }}
+        onTouchEnd={(e) => {
+          if (
+            (e.target as HTMLElement).closest("input,textarea,select,.app-dock")
+          )
+            return;
+          const dx = e.changedTouches[0].clientX - swipe.current[0],
+            dy = e.changedTouches[0].clientY - swipe.current[1];
+          if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.6)
+            choose(index + (dx < 0 ? 1 : -1));
+        }}
+      >
+        <div ref={ref} className="app-desktop">
+          <Wallpaper wall={wall} />
+          <div
+            className="app-dashboard"
+            style={{
+              outlineColor: all
+                ? undefined
+                : "color-mix(in srgb," + color + " 32%, #303034)",
+            }}
+            onPointerDownCapture={pause}
+            onFocusCapture={pause}
+          >
+            {all ? (
+              <>
+                <input
+                  autoFocus
+                  type="search"
+                  value={query}
+                  aria-label="Search all apps"
+                  placeholder="Search all apps"
+                  onChange={(e) => search(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      const i = apps.findIndex(([name]) =>
+                        name.toLowerCase().includes(query.toLowerCase()),
+                      );
+                      if (i >= 0) choose(i);
+                    }
                   }}
-                  toggle={() =>
-                    run(end ? 0 : Date.now() + (seconds || 300) * 1000)
-                  }
                 />
-              </motion.div>
-            </>
-          )}
+                <div className="app-grid">
+                  {apps.map(
+                    ([label, Glyph, , tone], i) =>
+                      label.toLowerCase().includes(query.toLowerCase()) && (
+                        <button key={label} onClick={() => choose(i)}>
+                          <Glyph color={tone} />
+                          {label}
+                        </button>
+                      ),
+                  )}
+                  {!apps.some(([name]) =>
+                    name.toLowerCase().includes(query.toLowerCase()),
+                  ) && <small>No results</small>}
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="app-top">
+                  <Icon color={color} size={19} />
+                  {name}
+                  <small>
+                    {[1, 4, 5, 6, 7, 9, 10].includes(index)
+                      ? "Sample data"
+                      : "Interactive preview"}
+                  </small>
+                </div>
+                <motion.div
+                  className="app-body"
+                  key={index + "-" + version}
+                  initial={reduced ? false : { opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.23 }}
+                >
+                  <Preview
+                    {...{ index, wall, setWall, note, write, seconds }}
+                    running={!!end}
+                    restart={() => {
+                      run(0);
+                      setSeconds(300);
+                    }}
+                    toggle={() =>
+                      run(end ? 0 : Date.now() + (seconds || 300) * 1000)
+                    }
+                  />
+                </motion.div>
+              </>
+            )}
+          </div>
+          <div
+            ref={dock}
+            className="app-dock"
+            role="group"
+            aria-label="Application dock"
+          >
+            {apps.map(([label, Glyph, , tone], i) => (
+              <button
+                key={label}
+                aria-label={"Open " + label}
+                aria-pressed={!all && i === index}
+                onClick={() => choose(i)}
+              >
+                <span style={{ backgroundColor: tone }}>
+                  <Glyph size={21} />
+                </span>
+                <em>{label}</em>
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="app-dock" role="group" aria-label="Application dock">
-          {apps.map(([label, Glyph, , tone], i) => (
-            <button
-              key={label}
-              aria-label={"Open " + label}
-              aria-pressed={!all && i === index}
-              onClick={() => choose(i)}
-            >
-              <span style={{ backgroundColor: tone }}>
-                <Glyph size={21} />
-              </span>
-              <em>{label}</em>
-            </button>
-          ))}
+        <div className="orb-app-indicator" aria-hidden="true">
+          {cycling && visible && !hidden && <i key={index} />}
         </div>
-      </div>
-      <div className="app-tools">
-        <button
-          aria-expanded={all}
-          onClick={() => {
-            show(!all);
-            pause();
-          }}
-        >
-          <LayoutGrid />
-          All Apps
-        </button>
-        <button
-          aria-label="Previous"
-          title="Previous"
-          onClick={() => choose(index - 1)}
-        >
-          <ChevronLeft />
-        </button>
-        <button
-          onClick={() => {
-            show(false);
-            setAuto(!cycling);
-          }}
-        >
-          {cycling ? <Pause /> : <Play />}
-          {cycling ? "Pause" : "Play"} App Tour
-        </button>
-        <button
-          aria-label="Next"
-          title="Next"
-          onClick={() => choose(index + 1)}
-        >
-          <ChevronRight />
-        </button>
-      </div>
-      <div className="app-caption" aria-live={cycling ? "off" : "polite"}>
-        <div key={all ? "all" : name}>
-          <h3>{all ? "All Apps" : name}</h3>
-          <p>{all ? "Choose an app to try it in the island." : description}</p>
+        <div className="app-tools">
+          <button
+            aria-expanded={all}
+            onClick={() => {
+              search("");
+              show(!all);
+              pause();
+            }}
+          >
+            <LayoutGrid />
+            All Apps
+          </button>
+          <button
+            aria-label="Previous"
+            title="Previous"
+            onClick={() => choose(index - 1)}
+          >
+            <ChevronLeft />
+          </button>
+          <button
+            data-play=""
+            onClick={() => {
+              show(false);
+              setAuto(!cycling);
+            }}
+          >
+            {cycling ? <Pause /> : <Play />}
+            {cycling ? "Pause" : "Resume"} App Tour
+          </button>
+          <button
+            aria-label="Next"
+            title="Next"
+            onClick={() => choose(index + 1)}
+          >
+            <ChevronRight />
+          </button>
+          <Full label="apps" />
+          <button
+            title="Reset tour, timer and wallpaper. Saved notes stay in this browser."
+            aria-label="Reset demo"
+            onClick={() => {
+              choose(0);
+              setWall(0);
+              run(0);
+              setSeconds(300);
+              reset((v) => v + 1);
+            }}
+          >
+            <RotateCcw />
+          </button>
+        </div>
+        <div className="app-caption" aria-live={cycling ? "off" : "polite"}>
+          <div key={all ? "all" : name}>
+            <h3>{all ? "All Apps" : name}</h3>
+            <p>
+              {all ? "Choose an app to try it in the island." : description}
+            </p>
+          </div>
         </div>
       </div>
     </section>

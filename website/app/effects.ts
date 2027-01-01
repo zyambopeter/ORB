@@ -44,11 +44,11 @@ export function useEffects() {
     document.documentElement.classList.toggle("lightweight", lite);
     document
       .querySelectorAll<HTMLElement>(
-        ".actions .cta,#download .cta,.taskbar > :not(aside),.plans article,.market article,.feature-panel,.app-dock,.app-dock button",
+        ".actions .cta,#download .cta,.taskbar > :not(aside),.plans article,.market article,.feature-panel,.app-dock,.app-dock button,.orb-dock button",
       )
       .forEach((el) => {
         const card = el.matches("article,.feature-panel,.app-dock");
-        const dock = el.matches(".taskbar > *,.app-dock button");
+        const dock = el.matches(".taskbar > *,.app-dock button,.orb-dock button");
         el.addEventListener(
           "pointermove",
           (e) => {

@@ -10,6 +10,7 @@ import "./cinema.css";
 import "./features.css";
 import "./apps.css";
 import "./glass.css";
+import "./lab.css";
 import type { Metadata } from "next";
 export const metadata: Metadata = {
   metadataBase: new URL("https://orb-zf9t.vercel.app"),
