@@ -23,7 +23,7 @@ export function useEffects() {
     );
     for (const el of below) {
       const position = Array.from(el.parentElement!.children).indexOf(el);
-      el.style.setProperty("--delay", 75 * (position % 5) + "ms");
+      el.style.setProperty("--delay", 80 * (position % 5) + "ms");
       el.classList.add("waiting");
       reveal.observe(el);
     }
@@ -44,11 +44,11 @@ export function useEffects() {
     document.documentElement.classList.toggle("lightweight", lite);
     document
       .querySelectorAll<HTMLElement>(
-        ".cta.white,.taskbar > :not(aside),.plans article,.market article",
+        ".actions .cta,#download .cta,.taskbar > :not(aside),.plans article,.market article,.feature-panel,.app-dock,.app-dock button",
       )
       .forEach((el) => {
-        const card = el.matches("article");
-        const dock = el.matches(".taskbar > *");
+        const card = el.matches("article,.feature-panel,.app-dock");
+        const dock = el.matches(".taskbar > *,.app-dock button");
         el.addEventListener(
           "pointermove",
           (e) => {
@@ -62,9 +62,10 @@ export function useEffects() {
             const r = el.getBoundingClientRect();
             const x = e.clientX - r.left,
               y = e.clientY - r.top;
-            if (card) {
+            if (!lite && !dock) {
               el.style.setProperty("--spot", x + "px " + y + "px");
-            } else {
+            }
+            if (!card) {
               el.style.translate =
                 (x - r.width / 2) * (dock ? 0.32 : 0.055) +
                 "px " +
@@ -89,18 +90,31 @@ export function useEffects() {
     const sections = links.map((a) =>
       document.querySelector(a.hash === "#top" ? ".hero" : a.hash)!,
     );
-    const spy = new IntersectionObserver(
-      () => {
-        links.forEach((a, i) => {
-          const { top, bottom } = sections[i].getBoundingClientRect();
-          if (top <= innerHeight * 0.41 + 1 && bottom >= innerHeight * 0.39 - 1)
-            a.setAttribute("aria-current", "location");
-          else a.removeAttribute("aria-current");
-        });
-      },
-      { rootMargin: "-39% 0px -59% 0px" },
-    );
-    sections.forEach((s) => spy.observe(s));
+    // IntersectionObserver percentage margins resolve against width, even vertically.
+    let spy: IntersectionObserver;
+    const observeSections = () => {
+      spy?.disconnect();
+      const line = Math.round(innerHeight * 0.4);
+      spy = new IntersectionObserver(
+        () => {
+          const positions = sections.map(
+            (section) => section.getBoundingClientRect().top,
+          );
+          let active = 0;
+          positions.forEach((top, i) => {
+            if (top <= line) active = i;
+          });
+          links.forEach((link, i) => {
+            if (i === active) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          });
+        },
+        { rootMargin: `-${line}px 0px -${innerHeight - line - 1}px 0px` },
+      );
+      sections.forEach((section) => spy.observe(section));
+    };
+    observeSections();
+    window.addEventListener("resize", observeSections, { signal });
     return () => {
       controller.abort();
       reveal.disconnect();

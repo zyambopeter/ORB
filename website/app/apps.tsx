@@ -508,6 +508,11 @@ export function AppExplorer() {
         <Wallpaper wall={wall} />
         <div
           className="app-dashboard"
+          style={{
+            outlineColor: all
+              ? undefined
+              : "color-mix(in srgb," + color + " 32%, #303034)",
+          }}
           onPointerDownCapture={pause}
           onFocusCapture={pause}
         >

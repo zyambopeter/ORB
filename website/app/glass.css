@@ -1,0 +1,332 @@
+/* The product and notch keep their opaque black surfaces. */
+:root {
+  --pane: #ffffffb8;
+  --solid-pane: #f7f9fc;
+  --ink: #151820;
+  --rim: #ffffffee;
+  --reflection: #ffffffb8;
+  --depth: 0 12px 28px -14px #263e6236, 0 2px 5px #1927400a;
+  --frost: blur(16px) saturate(145%);
+  --glass:
+    inset 0 1px 1px var(--rim), inset 0 -1px 2px #56668114,
+    0 0 0 1px var(--line), var(--depth);
+}
+:root.orb-dark {
+  --pane: #20232bcc;
+  --solid-pane: #22252d;
+  --ink: #f7f9ff;
+  --rim: #ffffff30;
+  --reflection: #d7e7ff1c;
+  --depth: 0 12px 32px -14px #0009, 0 2px 5px #0002;
+}
+.hero:before {
+  background:
+    radial-gradient(ellipse 42% 40% at 24% 32%, #c7e1fbdb, transparent),
+    radial-gradient(ellipse 38% 38% at 77% 36%, #ffdcc4bf, transparent),
+    linear-gradient(155deg, #e6ebf2, #fff 32%, #f2f4f8 61%, #fcfcfd 84%);
+  mask-image: linear-gradient(black 72%, transparent 98%);
+}
+.hero:after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 44% 37% at 42% 23%,
+    #ffffffa6,
+    transparent
+  );
+  animation: pearl 23s ease-in-out infinite alternate;
+}
+.orb-dark .hero:before {
+  opacity: 1;
+  background:
+    radial-gradient(ellipse 50% 47% at 72% 30%, #30333a, transparent),
+    linear-gradient(130deg, #08090b, #191a1f 52%, #101114 80%);
+}
+.orb-dark .hero:after {
+  background: radial-gradient(
+    ellipse 42% 48% at 27% 26%,
+    #c6d6ff18,
+    transparent
+  );
+}
+@keyframes pearl {
+  to {
+    transform: translate3d(12%, 4%, 0);
+  }
+}
+.hero.offstage:after,
+.lightweight .hero:after {
+  animation-play-state: paused;
+}
+:root
+  :is(
+    .actions button.cta,
+    dialog:not(.cinema),
+    .previewAction,
+    .choices button[aria-pressed="false"],
+    .app-tools button,
+    .settings select,
+    .return-top,
+    .app-dock
+  ) {
+  background-color: var(--pane);
+  color: var(--ink);
+  box-shadow: var(--glass);
+  -webkit-backdrop-filter: var(--frost);
+  backdrop-filter: var(--frost);
+}
+:root .app-dock {
+  border-color: var(--rim);
+}
+.orb-dark .app-dock [aria-pressed="true"]:after {
+  background: white;
+}
+:root .app-tools button {
+  border-radius: 24px;
+}
+:root .feature-tabs {
+  background: color-mix(in srgb, var(--solid-pane) 92%, var(--ink));
+  box-shadow:
+    inset 0 1px 3px #17243a14,
+    0 1px 1px var(--rim);
+}
+.feature-tabs button span,
+.settings [role="switch"]:before {
+  background: linear-gradient(160deg, #fff 45%, #edf1f7);
+  box-shadow:
+    inset 0 1px 1px white,
+    0 1px 4px #0c14242b;
+}
+:root :is(.plans article, .market article, .feature-panel) {
+  background-color: var(--pane);
+  box-shadow:
+    inset 0 1px 1px var(--rim),
+    0 6px 22px -12px #24365421;
+}
+:root :is(.plans, .market) article:hover {
+  box-shadow: var(--glass);
+}
+:root :is(.cta, .feature-panel, article, .app-dock)[style*="--spot"] {
+  background-image: radial-gradient(
+    180px circle at var(--spot),
+    var(--reflection),
+    transparent
+  );
+}
+:root .cta.white[style*="--spot"] {
+  background-image: radial-gradient(
+    80px circle at var(--spot),
+    #848ba540,
+    transparent
+  );
+}
+.app-dashboard {
+  outline: 1px solid #303034;
+  outline-offset: -1px;
+  transition: outline-color 0.25s;
+}
+.app-dock button {
+  transition:
+    translate 0.18s var(--settle),
+    transform 0.18s;
+}
+.app-dock em,
+.tabs button:after,
+.close-cinema {
+  background-color: #191b21e8;
+  box-shadow:
+    inset 0 1px 1px #ffffff40,
+    0 4px 12px #0002;
+  backdrop-filter: var(--frost);
+}
+.app-dock em {
+  translate: 0 4px;
+  transition:
+    translate 0.18s,
+    opacity 0.18s;
+}
+.app-dock button:is(:hover, :focus-visible) em {
+  translate: 0;
+}
+@media (max-width: 419px) {
+  .notch nav[data-open="true"] {
+    background: var(--pane);
+    backdrop-filter: var(--frost);
+    -webkit-backdrop-filter: var(--frost);
+    box-shadow: var(--glass);
+  }
+  .notch nav a,
+  .notch nav a:hover {
+    color: var(--ink);
+  }
+  .notch nav a:after {
+    background: currentColor;
+  }
+  .notch nav a:active {
+    background: #8e99b425;
+    border-radius: 10px;
+  }
+}
+.notch nav a:after {
+  transition: transform 0.25s var(--settle);
+}
+.settings [role="switch"] {
+  box-shadow:
+    inset 0 2px 4px #0003,
+    0 1px 1px var(--rim);
+}
+.settings input[type="range"] {
+  appearance: none;
+  height: 28px;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 5px
+    no-repeat;
+  cursor: pointer;
+}
+.settings input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #fff, #e6ebf3);
+  border: 1px solid #9ca6b8;
+  box-shadow:
+    inset 0 1px 2px white,
+    0 2px 5px #0002;
+  transition: scale 0.18s;
+}
+.settings input[type="range"]:active::-webkit-slider-thumb {
+  scale: 1.12;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .feature-explorer,
+  .feature-tabs,
+  .app-dock,
+  .hero:after {
+    transition:
+      background-color 0.35s,
+      color 0.35s;
+  }
+  :is(.app-tools, .choices, .feature-tabs) button,
+  .previewAction {
+    transition:
+      background-color 0.25s,
+      color 0.18s,
+      transform 0.18s,
+      box-shadow 0.25s;
+  }
+  .feature-tabs svg,
+  .app-tools svg {
+    transition: transform 0.25s var(--settle);
+  }
+  .feature-tabs button[aria-selected="true"] svg {
+    transform: scale(1.08);
+  }
+  .pane:has([aria-label="Pause timer"]) .countdown svg {
+    animation: breathe 3.6s ease-in-out infinite alternate;
+  }
+  @keyframes breathe {
+    from {
+      opacity: 0.72;
+      scale: 0.95;
+    }
+    to {
+      opacity: 1;
+      scale: 1.04;
+    }
+  }
+  :is(.feature-scene, .frame, .app-desktop) .wall img.ready {
+    animation: uncover 0.78s var(--settle);
+  }
+  @keyframes uncover {
+    from {
+      clip-path: inset(0 0 16% round 16px);
+      opacity: 0.35;
+    }
+    to {
+      clip-path: inset(0 round 0);
+      opacity: 1;
+    }
+  }
+  @supports (animation-timeline: view()) {
+    :root:not(.lightweight) :is(.feature-scene, .frame, .app-desktop) .wall {
+      animation: pan linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    :root:not(.lightweight) :is(.app-desktop, .feature-scene, .frame) {
+      animation: approach linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 95%;
+    }
+    @keyframes pan {
+      from {
+        transform: translateY(-3%) scale(1.075);
+      }
+      to {
+        transform: translateY(3%) scale(1.075);
+      }
+    }
+    @keyframes approach {
+      from {
+        scale: 0.975;
+      }
+      to {
+        scale: 1;
+      }
+    }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :root
+    :is(
+      .actions button.cta,
+      .app-tools button,
+      .previewAction,
+      .choices button[aria-pressed="false"]
+    ):hover {
+    background-color: var(--solid-pane);
+    transform: translateY(-2px);
+  }
+  :root
+    :is(
+      .actions button.cta,
+      .app-tools button,
+      .previewAction,
+      .choices button
+    ):active {
+    transform: scale(0.97);
+  }
+  .app-tools button:hover svg {
+    transform: scale(1.1);
+  }
+}
+.lightweight {
+  --frost: blur(4px);
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root,
+  :root.orb-dark {
+    --pane: var(--solid-pane);
+    --frost: none;
+  }
+  .settings input[type="range"] {
+    appearance: auto;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  :root,
+  :root.orb-dark {
+    --pane: var(--solid-pane);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero:after {
+    animation: none;
+  }
+  .app-dock button:hover span {
+    transform: none;
+  }
+}
