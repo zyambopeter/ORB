@@ -278,3 +278,128 @@ dialog.cinema:has(.tour-player[data-wide="true"]:not(:fullscreen)) {
   display: grid;
   place-items: center;
 }
+
+/* A native sticky stage keeps anchors, wheel events and touch scrolling native. */
+.flight-track {
+  --top: 56px;
+  margin-top: clamp(36px, 6vh, 74px);
+}
+.flight-track .monitor {
+  margin-top: 0;
+}
+.flight-film,
+.flight-film :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% center;
+  pointer-events: none;
+}
+.flight-film {
+  z-index: -2;
+  background: #174873;
+}
+.flight-film video:not([src]) {
+  display: none;
+}
+.flight-copy {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  font-size: clamp(32px, 5.3vw, 86px);
+  font-weight: 570;
+  line-height: 1.02;
+  letter-spacing: -0.065em;
+  text-align: left;
+}
+.flight-copy div {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  opacity: var(--clouds, 0);
+  transform: translateY(calc(-50% + (1 - var(--clouds, 0)) * 24px));
+  color: #0c1828;
+  text-shadow: 0 1px 18px #f7fcffab;
+}
+.flight-copy div + div {
+  left: 9%;
+  top: 38%;
+  opacity: var(--orbit, 0);
+  transform: translateY(calc(-50% + (1 - var(--orbit, 0)) * 24px));
+  color: white;
+  text-shadow: 0 2px 20px #040a16a8;
+}
+#demo .island[data-scene="1"] {
+  width: 204px;
+}
+#demo .island[data-scene="2"] {
+  width: 244px;
+}
+#demo .island[data-scene="3"] {
+  width: 294px;
+}
+#demo .island[data-scene="1"] .summary > svg:first-child {
+  color: #9fccff;
+}
+#demo .island[data-scene="2"] .summary > svg:first-child {
+  color: #ffc897;
+}
+#demo .island[data-scene="3"] .summary > svg:first-child {
+  color: #74e1b5;
+}
+.hero:has(.flight-track) :is(.monitor, .screen) {
+  transition: none;
+}
+.hero:has(.flight-track):before,
+.hero:has(.flight-track):after {
+  bottom: auto;
+  height: clamp(900px, 115vw, 1660px);
+}
+@media (scripting: enabled) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .flight-track:not([data-flight="off"]) {
+    height: 335svh;
+  }
+  .flight-track:not([data-flight="off"]) .monitor {
+    --start: min(1200px, 92vw);
+    --end: min(calc(100vw - 24px), 216svh);
+    --h: min(90svh, max(456px, min(52vw, 680px)));
+    position: sticky;
+    top: var(--top);
+    width: calc(var(--start) + (var(--end) - var(--start)) * var(--expand, 0));
+    height: calc(var(--h) + (100svh - 72px - var(--h)) * var(--expand, 0));
+    padding: clamp(4px, 0.5vw, 8px);
+  }
+  .flight-track:not([data-flight="off"]) .monitor .screen {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .flight-track:not([data-flight="off"]) .watch-demo {
+    bottom: 12%;
+  }
+  .flight-track:not([data-flight="off"]) .screen:has(.expanded) .watch-demo {
+    bottom: 48px;
+  }
+}
+@media (scripting: enabled) and (min-height: 560px) and (prefers-reduced-motion: no-preference) and (max-width: 800px) {
+  .flight-track:not([data-flight="off"]) {
+    height: 265svh;
+  }
+  .flight-track:not([data-flight="off"]) .monitor {
+    --start: 95vw;
+    --end: calc(100vw - 8px);
+  }
+  .flight-copy div,
+  .flight-copy div + div {
+    top: 35%;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: clamp(32px, 8.4vw, min(6.5svh, 54px));
+  }
+  .flight-copy div + div {
+    top: 27%;
+    transform: translateY(-50%);
+  }
+}

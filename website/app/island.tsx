@@ -1,12 +1,11 @@
 "use client";
+import { Flight, FlightTitle, FlightStatus } from "./flight";
 import { Countdown, Revenue } from "./instruments";
 import { useState, useEffect, useRef } from "react";
 import {
   motion,
   AnimatePresence,
-  useScroll,
   useInView,
-  useTransform,
   useReducedMotion,
 } from "framer-motion";
 import {
@@ -191,12 +190,7 @@ export function Demo({
   const monitor = useRef<HTMLDivElement>(null);
   const visible = useInView(monitor);
   const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: monitor,
-    offset: ["start 60%", "start start"],
-  });
-  const scale = useTransform(scrollYProgress, [0, 1], [0.94, 1.035]);
-  const y = useTransform(scrollYProgress, [0, 1], ["-3%", "3%"]);
+  const [scene, setScene] = useState(0);
   const [open, setOpen] = useState(false),
     [tab, pick] = useState(0),
     [song, select] = useState(0),
@@ -211,6 +205,8 @@ export function Demo({
     [theme, change] = useState(4),
     [alert, notify] = useState(""),
     [zone, setZone] = useState("Asia/Tokyo");
+  const preview =
+    !guided && !open && !playing && !end && theme === 4 && !reduced ? scene : 0;
   const audio = useRef<HTMLAudioElement>(null),
     hover = useRef(0),
     toggle = useRef<HTMLButtonElement>(null);
@@ -308,15 +304,15 @@ export function Demo({
       ref={monitor}
       id={guided ? undefined : "demo"}
       className="monitor"
-      style={{ scale: reduced || guided ? 1 : scale }}
     >
       <div className="screen">
-        <motion.div
-          className="scenery"
-          style={{ y: reduced || guided ? 0 : y }}
-        >
-          <Wallpaper eager wall={theme} />
-        </motion.div>
+        {!guided && <Flight base={base} onScene={setScene} />}
+        {(guided || theme !== 4) && (
+          <div className="scenery">
+            <Wallpaper eager wall={theme} />
+          </div>
+        )}
+        {!guided && theme === 4 && !open && <FlightTitle />}
         <audio
           ref={audio}
           preload="none"
@@ -328,6 +324,7 @@ export function Demo({
         />
         <motion.div
           ref={island}
+          data-scene={preview}
           layout="size"
           transition={{ type: "spring", stiffness: 330, damping: 29 }}
           className={"island " + (open ? "expanded" : "") + " tone" + theme}
@@ -343,24 +340,41 @@ export function Demo({
             className="summary"
             aria-expanded={open}
             title={open ? "Collapse island" : "Expand island"}
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              if (preview) pick([0, 1, 6, 4][preview]);
+              setOpen(!open);
+            }}
           >
-            {tab === 0 ? (
+            {preview ? (
+              preview === 1 ? (
+                <Timer size={21} />
+              ) : preview === 2 ? (
+                <Bell size={21} />
+              ) : (
+                <ChartNoAxesCombined size={21} />
+              )
+            ) : tab === 0 ? (
               <Artwork />
             ) : (
               <img alt="" width="30" height="30" src={base + "/orb.svg"} />
             )}
-            <span className="grow text-left">
-              <b>{tab === 0 ? songs[song] : tabs[tab]}</b>
-              <small>
-                {tab === 0
-                  ? "ORB Sessions"
-                  : tab === 1
-                    ? duration(seconds)
-                    : "Interactive preview"}
-              </small>
-            </span>
-            {open ? (
+            {preview ? (
+              <FlightStatus scene={preview} />
+            ) : (
+              <span className="grow text-left">
+                <b>{tab === 0 ? songs[song] : tabs[tab]}</b>
+                <small>
+                  {tab === 0
+                    ? "ORB Sessions"
+                    : tab === 1
+                      ? duration(seconds)
+                      : "Interactive preview"}
+                </small>
+              </span>
+            )}
+            {preview ? (
+              <ChevronUp size={16} style={{ rotate: "180deg" }} />
+            ) : open ? (
               <ChevronUp size={19} />
             ) : tab === 0 ? (
               <Wave active={playing} />

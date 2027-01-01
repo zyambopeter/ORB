@@ -9,14 +9,16 @@ export function Showcase({ launch }: { launch: number }) {
   const recording = process.env.NEXT_PUBLIC_ORB_VIDEO;
   return (
     <>
-      <Demo
-        launch={launch}
-        watch={() => {
-          document.querySelector<HTMLAudioElement>("#demo audio")?.pause();
-          modal.current?.showModal();
-          setActive(true);
-        }}
-      />
+      <div className="flight-track">
+        <Demo
+          launch={launch}
+          watch={() => {
+            document.querySelector<HTMLAudioElement>("#demo audio")?.pause();
+            modal.current?.showModal();
+            setActive(true);
+          }}
+        />
+      </div>
       <dialog
         ref={modal}
         className="cinema"
